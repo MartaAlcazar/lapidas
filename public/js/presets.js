@@ -109,24 +109,35 @@ window.LAPIDAS_PRESETS = {
     },
     {
       id: "gothic",
-      label: "Gótica Medieval",
-      titleFamily: "'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif",
+      label: "Gótica Legible",
+      titleFamily: "'Grenze Gotisch', Georgia, serif",
       bodyFamily: "'EB Garamond', Georgia, serif",
-      uppercaseTitle: false
+      uppercaseTitle: false,
+      italicBody: true
     },
     {
       id: "editorial",
       label: "Clásica Editorial",
       titleFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
       bodyFamily: "'EB Garamond', Georgia, serif",
-      uppercaseTitle: false
+      uppercaseTitle: false,
+      italicBody: true
     },
     {
       id: "garamond",
       label: "Epitafio Antiguo",
       titleFamily: "'EB Garamond', 'Garamond', Georgia, serif",
       bodyFamily: "'Cormorant Garamond', Georgia, serif",
-      uppercaseTitle: true
+      uppercaseTitle: true,
+      italicBody: true
+    },
+    {
+      id: "comic",
+      label: "Comic Sans",
+      titleFamily: "'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive",
+      bodyFamily: "'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive",
+      uppercaseTitle: false,
+      italicBody: false
     }
   ],
 

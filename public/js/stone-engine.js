@@ -1142,21 +1142,22 @@
     // Dates
     var datesText = (design.dates || "").trim();
     if (datesText) {
-      cursorY += 6;
-      ctx.font = "500 30px " + fontCfg.bodyFamily;
+      cursorY += 8;
+      ctx.font = "600 36px " + fontCfg.bodyFamily;
       drawChiseledText(ctx, datesText, W / 2, cursorY, eng, safeWidth);
-      cursorY += 42;
+      cursorY += 46;
     }
 
     // Divider
     drawDivider(ctx, W / 2, cursorY, Math.min(185, safeWidth * 0.34), eng);
     cursorY += 48;
 
-    // Epitaph (multi-line carved italic serif)
+    // Epitaph (multi-line carved serif or playful comic)
     var epitaph = (design.epitaph || "").trim();
     if (epitaph) {
       var epSize = epitaph.length > 105 ? 30 : epitaph.length > 65 ? 34 : 38;
-      ctx.font = "italic 600 " + epSize + "px " + fontCfg.bodyFamily;
+      var epStyle = fontCfg.italicBody === false ? "700 " : "italic 600 ";
+      ctx.font = epStyle + epSize + "px " + fontCfg.bodyFamily;
       var epMaxW = shape === "heart" ? safeWidth - 40 : safeWidth - 10;
       var epLines = wrapLines(ctx, epitaph, epMaxW, 5);
       var lineH = epSize * 1.28;
