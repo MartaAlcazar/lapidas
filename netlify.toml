@@ -1,0 +1,26 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/cementerio"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/imprimir"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/proyector"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/taller"
+  to = "/index.html"
+  status = 200

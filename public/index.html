@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Cementerio de la Fiesta — Taller de Lápidas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="topbar no-print" id="main-topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-emblem">🪦</span>
+        <div>
+          <div class="brand-title" id="nav-party-title">El Cementerio de la Fiesta</div>
+          <div class="brand-sub" id="nav-party-sub">Taller Clásico de Lápidas</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegación principal">
+        <button class="nav-btn active" data-view="editor">
+          <span class="nav-ico">⚒️</span>
+          <span>Esculpir</span>
+        </button>
+        <button class="nav-btn" data-view="cemetery">
+          <span class="nav-ico">🕯️</span>
+          <span>Cementerio</span>
+          <span class="nav-badge" id="badge-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="print">
+          <span class="nav-ico">🖨️</span>
+          <span>Imprimir</span>
+          <span class="nav-badge badge-pending" id="badge-pending" hidden>0</span>
+        </button>
+      </nav>
+
+      <button class="btn-icon-qr" id="btn-open-qr" title="Mostrar código QR para invitados">
+        <span>QR</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 1: EL TALLER DEL ESCULTOR (EDITOR MÓVIL Y ESCRITORIO)       -->
+  <!-- ================================================================= -->
+  <main class="view active no-print" id="view-editor">
+    <div class="editor-layout">
+      <!-- Columna izquierda: Vista previa de la piedra -->
+      <section class="preview-column">
+        <div class="preview-stage">
+          <canvas id="tombstone-canvas" width="900" height="1260"></canvas>
+        </div>
+
+        <div class="preview-actions">
+          <button class="btn btn-secondary" id="btn-surprise" title="Generar una lápida aleatoria divertida">
+            🎲 Sorpréndeme
+          </button>
+          <button class="btn btn-secondary" id="btn-download-draft" title="Descargar imagen en tu dispositivo">
+            ⬇ Guardar PNG
+          </button>
+          <button class="btn btn-gold btn-publish" id="btn-publish">
+            🪦 Colocar en el Cementerio
+          </button>
+        </div>
+      </section>
+
+      <!-- Columna derecha: Controles en pestañas -->
+      <section class="controls-column">
+        <div class="editor-tabs" role="tablist">
+          <button class="etab active" data-etab="text">✍️ Inscripción</button>
+          <button class="etab" data-etab="stone">🪨 Piedra y Forma</button>
+          <button class="etab" data-etab="craft">⚜️ Grabado y Foto</button>
+        </div>
+
+        <!-- PESTAÑA 1: INSCRIPCIÓN E INSPIRACIÓN -->
+        <div class="epanel active" id="epanel-text">
+          <div class="field-group">
+            <label for="inp-header">Encabezado</label>
+            <input type="text" id="inp-header" maxlength="36" value="AQUÍ YACE" placeholder="R. I. P., AQUÍ YACE..." />
+            <div class="chip-row" id="header-chips"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="inp-name">Nombre del difunto (o apodo)</label>
+            <input type="text" id="inp-name" maxlength="55" placeholder="Ej. Doña Elena de las Croquetas" />
+          </div>
+
+          <div class="field-group">
+            <label for="inp-dates">Fechas</label>
+            <div class="input-with-btn">
+              <input type="text" id="inp-dates" maxlength="38" value="1992 — Todavía coleando" placeholder="1990 — 2026" />
+              <button class="btn btn-small btn-ghost" id="btn-random-date" type="button" title="Sugerir fecha divertida">🎲</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="inp-epitaph">Epitafio</label>
+              <button class="btn btn-small btn-accent-outline" id="btn-inspire-epitaph" type="button">
+                ✨ Inspírame
+              </button>
+            </div>
+            <textarea id="inp-epitaph" rows="3" maxlength="220" placeholder="Escribe tus últimas palabras memorables..."></textarea>
+
+            <!-- Cajón desplegable de ideas de epitafios -->
+            <div class="inspire-drawer" id="inspire-drawer" hidden>
+              <div class="inspire-cats" id="inspire-cats">
+                <button class="chip active" data-cat="humor">😂 Humor</button>
+                <button class="chip" data-cat="fiesta">🥂 Fiesta</button>
+                <button class="chip" data-cat="dramatico">🎭 Dramático</button>
+                <button class="chip" data-cat="solemne">🕯️ Solemne</button>
+              </div>
+              <div class="inspire-list" id="inspire-list"></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="inp-cause">Causa de la partida (opcional)</label>
+              <button class="btn btn-small btn-ghost" id="btn-random-cause" type="button">🎲 Idea aleatoria</button>
+            </div>
+            <input type="text" id="inp-cause" maxlength="120" placeholder="Ej. Causa: Dijo «nos tomamos solo una»" />
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: PIEDRA, FORMA Y ENVEJECIMIENTO -->
+        <div class="epanel" id="epanel-stone">
+          <div class="field-group">
+            <label>Silueta del monumento</label>
+            <div class="option-grid grid-4" id="shape-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Material de piedra</label>
+            <div class="stone-grid" id="stone-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Marco cincelado</label>
+            <div class="option-grid grid-4" id="border-grid"></div>
+          </div>
+
+          <div class="sliders-box">
+            <div class="slider-field">
+              <div class="label-row">
+                <label for="rng-moss">🌿 Musgo y liquen</label>
+                <span class="slider-val" id="val-moss">22%</span>
+              </div>
+              <input type="range" id="rng-moss" min="0" max="100" value="22" />
+            </div>
+
+            <div class="slider-field">
+              <div class="label-row">
+                <label for="rng-cracks">⚡ Grietas y desgaste</label>
+                <span class="slider-val" id="val-cracks">18%</span>
+              </div>
+              <input type="range" id="rng-cracks" min="0" max="100" value="18" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: TIPOGRAFÍA, GRABADO, SÍMBOLOS Y RETRATO -->
+        <div class="epanel" id="epanel-craft">
+          <div class="field-group">
+            <label>Tipografía clásica</label>
+            <div class="option-grid grid-3" id="font-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Acabado del grabado</label>
+            <div class="option-grid grid-2" id="engraving-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Ornamento tallado</label>
+            <div class="ornament-grid" id="ornament-grid"></div>
+          </div>
+
+          <div class="field-group photo-card">
+            <div class="label-row">
+              <label>📷 Medallón de porcelana (Foto / Selfie)</label>
+              <button class="btn btn-small btn-danger-ghost" id="btn-remove-photo" type="button" hidden>Quitar</button>
+            </div>
+            <p class="field-hint">Sube una foto o hazte un selfie: se incrustará en un camafeo ovalado antiguo.</p>
+            <label class="file-upload-btn" for="inp-photo">
+              <span>📷 Elegir foto o hacer selfie</span>
+              <input type="file" id="inp-photo" accept="image/*" hidden />
+            </label>
+
+            <div class="photo-controls" id="photo-controls" hidden>
+              <div class="chip-row" id="photo-filter-chips"></div>
+              <div class="slider-field">
+                <div class="label-row">
+                  <label for="rng-photo-zoom">Zoom del retrato</label>
+                  <span class="slider-val" id="val-photo-zoom">100%</span>
+                </div>
+                <input type="range" id="rng-photo-zoom" min="80" max="220" value="100" />
+              </div>
+              <div class="slider-field">
+                <div class="label-row">
+                  <label for="rng-photo-y">Encuadre vertical</label>
+                  <span class="slider-val" id="val-photo-y">0</span>
+                </div>
+                <input type="range" id="rng-photo-y" min="-80" max="80" value="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 2: EL CEMENTERIO EN DIRECTO (GALERÍA, VOTOS Y PROYECTOR)    -->
+  <!-- ================================================================= -->
+  <main class="view no-print" id="view-cemetery">
+    <div class="cemetery-shell">
+      <div class="cemetery-toolbar">
+        <div class="cemetery-intro">
+          <h1 id="cemetery-title">El Cementerio de la Fiesta</h1>
+          <div class="cemetery-stats" id="cemetery-stats">
+            <span>🪦 0 lápidas</span> · <span>🕯️ 0 velas</span> · <span>🌹 0 flores</span>
+          </div>
+        </div>
+
+        <div class="cemetery-actions">
+          <select id="cemetery-sort" class="select-dark" aria-label="Ordenar lápidas">
+            <option value="newest">Más recientes</option>
+            <option value="votes">Más votadas 🏆</option>
+            <option value="candles">Más velas 🕯️</option>
+          </select>
+          <button class="btn btn-secondary" id="btn-toggle-podium">🏆 Premios</button>
+          <button class="btn btn-gold" id="btn-projector-mode">📽️ Modo Proyector</button>
+        </div>
+      </div>
+
+      <!-- Barra especial visible solo en Modo Proyector -->
+      <div class="projector-banner" id="projector-banner" hidden>
+        <div class="projector-qr-card">
+          <canvas id="projector-qr-canvas"></canvas>
+          <div>
+            <div class="proj-kicker">ÚNETE DESDE TU MÓVIL</div>
+            <div class="proj-headline">Escanea y diseña tu propia lápida</div>
+            <div class="proj-url" id="projector-url">http://...</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="btn-exit-projector">✕ Salir de Proyector</button>
+      </div>
+
+      <!-- Podio de premios en directo -->
+      <section class="podium-panel" id="podium-panel" hidden>
+        <h2>🏆 Premios del Más Allá (Votación en directo)</h2>
+        <div class="podium-grid" id="podium-grid"></div>
+      </section>
+
+      <!-- Estado vacío -->
+      <div class="empty-state" id="cemetery-empty" hidden>
+        <div class="empty-icon">🪦</div>
+        <h3>El cementerio aún espera a sus primeros moradores</h3>
+        <p>Diseña la primera lápida o comparte el código QR para que los invitados se unan desde sus móviles.</p>
+        <button class="btn btn-gold" id="btn-empty-create">⚒️ Esculpir la primera lápida</button>
+      </div>
+
+      <!-- Cuadrícula de lápidas -->
+      <div class="cemetery-grid" id="cemetery-grid"></div>
+    </div>
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- VISTA 3: TALLER DE IMPRESIÓN (TÉRMICA 58/80MM Y POLAROID)         -->
+  <!-- ================================================================= -->
+  <main class="view no-print" id="view-print">
+    <div class="print-shell">
+      <!-- Cabecera de anfitrión + configuración Wi-Fi/Fiesta -->
+      <section class="host-bar">
+        <div class="host-qr-mini">
+          <canvas id="host-qr-canvas"></canvas>
+        </div>
+        <div class="host-meta">
+          <div class="host-kicker" id="host-kicker">PANEL DEL ANFITRIÓN · RED LOCAL WI-FI</div>
+          <div class="host-url-row">
+            <code class="host-url" id="host-join-url">http://localhost:8080</code>
+            <select id="host-ip-select" class="select-dark select-compact" title="Cambiar adaptador IP" hidden></select>
+            <button class="btn btn-small btn-secondary" id="btn-copy-url">📋 Copiar</button>
+            <button class="btn btn-small btn-accent-outline" id="btn-share-wa">💬 WhatsApp</button>
+          </div>
+          <div class="host-party-edit">
+            <input type="text" id="inp-party-title" placeholder="Nombre de la celebración" maxlength="60" />
+            <input type="text" id="inp-party-date" placeholder="Año / Fecha" maxlength="24" class="inp-short" />
+            <button class="btn btn-small btn-gold" id="btn-save-settings">Guardar fiesta</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="print-workspace">
+        <!-- Izquierda: Cola de lápidas -->
+        <section class="print-queue-col">
+          <div class="queue-header">
+            <div class="filter-pills" id="print-filters">
+              <button class="chip active" data-filter="all">Todas</button>
+              <button class="chip" data-filter="pending">Pendientes</button>
+              <button class="chip" data-filter="printed">Impresas</button>
+            </div>
+            <div class="queue-bulk">
+              <button class="btn btn-small btn-secondary" id="btn-select-pending">Sel. pendientes</button>
+              <button class="btn btn-small btn-ghost" id="btn-select-none">Limpiar</button>
+            </div>
+          </div>
+
+          <div class="print-list" id="print-list"></div>
+        </section>
+
+        <!-- Derecha: Estudio de impresión térmica / polaroid -->
+        <aside class="print-studio-col">
+          <h3>⚙️ Formato de impresión</h3>
+
+          <div class="format-grid" id="print-format-grid">
+            <button class="format-btn active" data-format="thermal58">
+              <strong>Ticket 58mm</strong>
+              <span>Térmica estrecha</span>
+            </button>
+            <button class="format-btn" data-format="thermal80">
+              <strong>Ticket 80mm</strong>
+              <span>Térmica estándar</span>
+            </button>
+            <button class="format-btn" data-format="polaroid">
+              <strong>Polaroid / Foto</strong>
+              <span>Color individual</span>
+            </button>
+            <button class="format-btn" data-format="sheet4">
+              <strong>Hoja 4 Polaroids</strong>
+              <span>A4 recortable</span>
+            </button>
+          </div>
+
+          <!-- Ajustes específicos para impresora térmica -->
+          <div class="thermal-options" id="thermal-options">
+            <div class="field-group">
+              <label for="sel-dither">Tramado térmico (B&amp;N)</label>
+              <select id="sel-dither" class="select-dark full-w">
+                <option value="atkinson">Atkinson Fino (recomendado para piedra)</option>
+                <option value="floyd">Floyd-Steinberg (clásico)</option>
+                <option value="threshold">Alto contraste puro (sin puntos)</option>
+              </select>
+            </div>
+
+            <div class="slider-field">
+              <div class="label-row">
+                <label for="rng-t-contrast">Contraste térmico</label>
+                <span class="slider-val" id="val-t-contrast">132%</span>
+              </div>
+              <input type="range" id="rng-t-contrast" min="80" max="210" value="132" />
+            </div>
+
+            <div class="slider-field">
+              <div class="label-row">
+                <label for="rng-t-bright">Brillo del papel</label>
+                <span class="slider-val" id="val-t-bright">+12</span>
+              </div>
+              <input type="range" id="rng-t-bright" min="-50" max="60" value="12" />
+            </div>
+
+            <div class="check-row">
+              <label><input type="checkbox" id="chk-t-header" checked /> Cabecera de fiesta</label>
+              <label><input type="checkbox" id="chk-t-cut" checked /> Línea de corte ✂</label>
+            </div>
+          </div>
+
+          <div class="studio-preview-box">
+            <div class="studio-preview-label" id="studio-preview-label">Vista previa de salida</div>
+            <div class="studio-preview-canvas-wrap" id="studio-preview-wrap">
+              <p class="muted-hint">Selecciona una lápida de la cola para previsualizar.</p>
+            </div>
+          </div>
+
+          <div class="studio-actions">
+            <button class="btn btn-gold full-w" id="btn-print-selected" disabled>
+              🖨️ Imprimir selección (<span id="selected-count">0</span>)
+            </button>
+            <button class="btn btn-secondary full-w" id="btn-download-formatted" disabled>
+              ⬇️ Descargar PNG listo para app de impresora
+            </button>
+            <p class="field-hint">
+              Consejo: Si usas una impresora térmica Bluetooth desde móvil o app (Phomemo, PeriPage, Instax, etc.), usa <strong>Descargar PNG</strong> para enviarla ya tramada y con contraste perfecto.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: QR GRANDE PARA INVITADOS -->
+  <div class="modal-backdrop no-print" id="modal-qr" hidden>
+    <div class="modal-card modal-qr-card">
+      <button class="modal-close" data-close="modal-qr" aria-label="Cerrar">✕</button>
+      <h2>Escanea para esculpir tu lápida</h2>
+      <p class="modal-sub" id="modal-qr-sub">Apunta la cámara de tu móvil para entrar y diseñar la tuya</p>
+      <div class="qr-big-frame">
+        <canvas id="modal-qr-canvas"></canvas>
+      </div>
+      <div class="modal-url-pill" id="modal-qr-url">http://localhost:8080</div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-gold full-w" id="btn-modal-wa">💬 Enviar enlace por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSPECTOR DE LÁPIDA -->
+  <div class="modal-backdrop no-print" id="modal-detail" hidden>
+    <div class="modal-card modal-detail-card">
+      <button class="modal-close" data-close="modal-detail" aria-label="Cerrar">✕</button>
+      <div class="detail-layout">
+        <div class="detail-art">
+          <img id="detail-img" alt="Lápida" />
+        </div>
+        <div class="detail-info">
+          <div class="detail-num" id="detail-num">#001</div>
+          <h2 id="detail-name">Nombre</h2>
+          <div class="detail-dates" id="detail-dates"></div>
+          <blockquote class="detail-epitaph" id="detail-epitaph"></blockquote>
+          <p class="detail-cause" id="detail-cause"></p>
+
+          <div class="detail-reactions" id="detail-reactions"></div>
+
+          <div class="detail-footer-actions">
+            <a class="btn btn-secondary" id="detail-download" download="lapida.png">⬇ Descargar PNG</a>
+            <button class="btn btn-gold" id="detail-go-print">🖨️ Enviar a Impresión</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN TRAS PUBLICAR -->
+  <div class="modal-backdrop no-print" id="modal-published" hidden>
+    <div class="modal-card modal-success-card">
+      <button class="modal-close" data-close="modal-published" aria-label="Cerrar">✕</button>
+      <div class="success-icon">🕯️</div>
+      <h2>¡Tu lápida ya reposa en el Cementerio!</h2>
+      <p class="modal-sub">Aparecerá al instante en la pantalla de la fiesta y en la cola de impresión.</p>
+      <div class="success-thumb-wrap">
+        <img id="published-thumb" alt="Tu lápida" />
+      </div>
+      <div class="success-actions">
+        <button class="btn btn-gold" id="btn-after-cemetery">🕯️ Ver en el Cementerio</button>
+        <a class="btn btn-secondary" id="btn-after-download" download="mi-lapida.png">⬇ Guardar recuerdo</a>
+        <button class="btn btn-ghost" id="btn-after-new">⚒️ Diseñar otra lápida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast no-print" id="toast" hidden></div>
+
+  <!-- ESCENARIO EXCLUSIVO PARA IMPRESIÓN (@media print) -->
+  <section id="print-stage" class="print-only"></section>
+
+  <!-- Scripts -->
+  <script src="/js/presets.js"></script>
+  <script src="/js/qr.js"></script>
+  <script src="/js/stone-engine.js"></script>
+  <script src="/js/thermal.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

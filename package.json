@@ -1,0 +1,9 @@
+{
+  "name": "el-cementerio-de-la-fiesta",
+  "version": "1.0.0",
+  "description": "Juego web para diseñar lápidas clásicas en piedra, votar en directo e imprimirlas en impresora térmica o Polaroid.",
+  "private": true,
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
