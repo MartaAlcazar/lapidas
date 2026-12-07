@@ -68,16 +68,91 @@
         </div>
       </section>
 
-      <!-- Columna derecha: Controles en pestañas -->
-      <section class="controls-column">
-        <div class="editor-tabs" role="tablist">
-          <button class="etab active" data-etab="text">✍️ Inscripción</button>
-          <button class="etab" data-etab="stone">🪨 Piedra y Forma</button>
-          <button class="etab" data-etab="craft">⚜️ Grabado y Foto</button>
+      <!-- Columna derecha: Asistente en 3 pasos diferenciados -->
+      <section class="controls-column" id="controls-column">
+        <div class="wizard-stepper" role="tablist" aria-label="Pasos de diseño">
+          <button class="step-pill active" data-step="1" type="button">
+            <span class="step-num">1</span>
+            <span class="step-meta">
+              <span class="step-kicker">Paso 1</span>
+              <span class="step-title">Piedra y forma</span>
+            </span>
+          </button>
+          <span class="step-connector" aria-hidden="true"></span>
+          <button class="step-pill" data-step="2" type="button">
+            <span class="step-num">2</span>
+            <span class="step-meta">
+              <span class="step-kicker">Paso 2</span>
+              <span class="step-title">Inscripción</span>
+            </span>
+          </button>
+          <span class="step-connector" aria-hidden="true"></span>
+          <button class="step-pill" data-step="3" type="button">
+            <span class="step-num">3</span>
+            <span class="step-meta">
+              <span class="step-kicker">Paso 3</span>
+              <span class="step-title">Acabado y camafeo</span>
+            </span>
+          </button>
         </div>
 
-        <!-- PESTAÑA 1: INSCRIPCIÓN E INSPIRACIÓN -->
-        <div class="epanel active" id="epanel-text">
+        <!-- PASO 1: PIEDRA, FORMA Y ENVEJECIMIENTO -->
+        <div class="epanel active" id="epanel-step-1">
+          <div class="step-heading">
+            <span class="step-badge">PASO 1 DE 3</span>
+            <h2>Elige la piedra y la silueta</h2>
+            <p>Define la arquitectura del monumento, el tipo de roca y el paso del tiempo.</p>
+          </div>
+
+          <div class="field-group">
+            <label>Silueta del monumento</label>
+            <div class="option-grid grid-4" id="shape-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Material de piedra</label>
+            <div class="stone-grid" id="stone-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Marco cincelado</label>
+            <div class="option-grid grid-4" id="border-grid"></div>
+          </div>
+
+          <div class="sliders-box">
+            <div class="slider-field">
+              <div class="label-row">
+                <label for="rng-moss">🌿 Musgo y liquen</label>
+                <span class="slider-val" id="val-moss">22%</span>
+              </div>
+              <input type="range" id="rng-moss" min="0" max="100" value="22" />
+            </div>
+
+            <div class="slider-field">
+              <div class="label-row">
+                <label for="rng-cracks">⚡ Grietas y desgaste</label>
+                <span class="slider-val" id="val-cracks">18%</span>
+              </div>
+              <input type="range" id="rng-cracks" min="0" max="100" value="18" />
+            </div>
+          </div>
+
+          <div class="step-nav-footer">
+            <span></span>
+            <button class="btn btn-gold" type="button" data-goto-step="2">
+              Siguiente: Inscripción →
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 2: INSCRIPCIÓN Y ELECCIÓN TIPOGRÁFICA -->
+        <div class="epanel" id="epanel-step-2">
+          <div class="step-heading">
+            <span class="step-badge">PASO 2 DE 3</span>
+            <h2>Redacta la inscripción y elige tipografía</h2>
+            <p>Graba tu nombre, fechas, un epitafio memorable y el estilo de letra.</p>
+          </div>
+
           <div class="field-group">
             <label for="inp-header">Encabezado</label>
             <input type="text" id="inp-header" maxlength="36" value="AQUÍ YACE" placeholder="R. I. P., AQUÍ YACE..." />
@@ -125,49 +200,28 @@
             </div>
             <input type="text" id="inp-cause" maxlength="120" placeholder="Ej. Causa: Dijo «nos tomamos solo una»" />
           </div>
-        </div>
-
-        <!-- PESTAÑA 2: PIEDRA, FORMA Y ENVEJECIMIENTO -->
-        <div class="epanel" id="epanel-stone">
-          <div class="field-group">
-            <label>Silueta del monumento</label>
-            <div class="option-grid grid-4" id="shape-grid"></div>
-          </div>
 
           <div class="field-group">
-            <label>Material de piedra</label>
-            <div class="stone-grid" id="stone-grid"></div>
-          </div>
-
-          <div class="field-group">
-            <label>Marco cincelado</label>
-            <div class="option-grid grid-4" id="border-grid"></div>
-          </div>
-
-          <div class="sliders-box">
-            <div class="slider-field">
-              <div class="label-row">
-                <label for="rng-moss">🌿 Musgo y liquen</label>
-                <span class="slider-val" id="val-moss">22%</span>
-              </div>
-              <input type="range" id="rng-moss" min="0" max="100" value="22" />
-            </div>
-
-            <div class="slider-field">
-              <div class="label-row">
-                <label for="rng-cracks">⚡ Grietas y desgaste</label>
-                <span class="slider-val" id="val-cracks">18%</span>
-              </div>
-              <input type="range" id="rng-cracks" min="0" max="100" value="18" />
-            </div>
-          </div>
-        </div>
-
-        <!-- PESTAÑA 3: TIPOGRAFÍA, GRABADO, SÍMBOLOS Y RETRATO -->
-        <div class="epanel" id="epanel-craft">
-          <div class="field-group">
-            <label>Tipografía clásica</label>
+            <label>Elección tipográfica</label>
             <div class="option-grid grid-3" id="font-grid"></div>
+          </div>
+
+          <div class="step-nav-footer">
+            <button class="btn btn-secondary" type="button" data-goto-step="1">
+              ← Piedra y forma
+            </button>
+            <button class="btn btn-gold" type="button" data-goto-step="3">
+              Siguiente: Acabado y camafeo →
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 3: ACABADO DEL GRABADO, ORNAMENTO Y CAMAFEO -->
+        <div class="epanel" id="epanel-step-3">
+          <div class="step-heading">
+            <span class="step-badge">PASO 3 DE 3</span>
+            <h2>Acabado, ornamento y camafeo</h2>
+            <p>Da el toque final con el estilo de cincelado, un símbolo tallado o tu retrato en porcelana.</p>
           </div>
 
           <div class="field-group">
@@ -182,10 +236,10 @@
 
           <div class="field-group photo-card">
             <div class="label-row">
-              <label>📷 Medallón de porcelana (Foto / Selfie)</label>
+              <label>📷 Medallón de camafeo (Foto / Selfie)</label>
               <button class="btn btn-small btn-danger-ghost" id="btn-remove-photo" type="button" hidden>Quitar</button>
             </div>
-            <p class="field-hint">Sube una foto o hazte un selfie: se incrustará en un camafeo ovalado antiguo.</p>
+            <p class="field-hint">Sube una foto o hazte un selfie: se incrustará en un camafeo ovalado de porcelana.</p>
             <label class="file-upload-btn" for="inp-photo">
               <span>📷 Elegir foto o hacer selfie</span>
               <input type="file" id="inp-photo" accept="image/*" hidden />
@@ -209,6 +263,15 @@
               </div>
             </div>
           </div>
+
+          <div class="step-nav-footer">
+            <button class="btn btn-secondary" type="button" data-goto-step="2">
+              ← Inscripción
+            </button>
+            <button class="btn btn-gold" type="button" id="btn-publish-step3">
+              🪦 Colocar en el Cementerio
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -230,8 +293,10 @@
         <div class="cemetery-actions">
           <select id="cemetery-sort" class="select-dark" aria-label="Ordenar lápidas">
             <option value="newest">Más recientes</option>
-            <option value="votes">Más votadas 🏆</option>
             <option value="candles">Más velas 🕯️</option>
+            <option value="flowers">Más flores 🌹</option>
+            <option value="laugh">Más risas 😂</option>
+            <option value="cry">Más llantos 😭</option>
           </select>
           <button class="btn btn-secondary" id="btn-toggle-podium">🏆 Premios</button>
           <button class="btn btn-gold" id="btn-projector-mode">📽️ Modo Proyector</button>
@@ -265,8 +330,42 @@
         <button class="btn btn-gold" id="btn-empty-create">⚒️ Esculpir la primera lápida</button>
       </div>
 
-      <!-- Cuadrícula de lápidas -->
-      <div class="cemetery-grid" id="cemetery-grid"></div>
+      <!-- Paisaje abstracto orgánico del cementerio -->
+      <section class="cemetery-landscape" id="cemetery-landscape">
+        <div class="landscape-backdrop" aria-hidden="true">
+          <div class="landscape-moon"></div>
+          <svg class="landscape-hills" viewBox="0 0 1440 420" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#202636" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#111520" stop-opacity="0.95" />
+              </linearGradient>
+              <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#181d2a" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#0d1018" stop-opacity="0.98" />
+              </linearGradient>
+              <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#141822" stop-opacity="0.94" />
+                <stop offset="100%" stop-color="#0a0c12" stop-opacity="1" />
+              </linearGradient>
+            </defs>
+            <!-- Siluetas abstractas de cipreses lejanos -->
+            <path d="M132,240 C124,185 130,138 140,108 C150,138 156,185 148,240 Z" fill="#181e2c" opacity="0.75" />
+            <path d="M168,248 C162,202 167,168 175,144 C183,168 188,202 182,248 Z" fill="#181e2c" opacity="0.6" />
+            <path d="M1245,230 C1237,172 1244,126 1254,94 C1264,126 1271,172 1263,230 Z" fill="#181e2c" opacity="0.72" />
+            <path d="M1288,242 C1282,196 1287,162 1295,138 C1303,162 1308,196 1302,242 Z" fill="#181e2c" opacity="0.55" />
+            <path d="M740,210 C735,172 739,144 745,124 C751,144 755,172 750,210 Z" fill="#1b2131" opacity="0.5" />
+            <!-- Colinas ondulantes en capas -->
+            <path d="M0,255 Q240,165 520,225 T1040,205 T1440,235 L1440,420 L0,420 Z" fill="url(#hillFar)" />
+            <path d="M0,305 Q320,235 680,285 T1220,260 T1440,295 L1440,420 L0,420 Z" fill="url(#hillMid)" />
+            <path d="M0,355 Q380,310 760,348 T1440,335 L1440,420 L0,420 Z" fill="url(#hillNear)" />
+          </svg>
+          <div class="landscape-mist"></div>
+        </div>
+
+        <!-- Disposición orgánica de lápidas sobre el paisaje -->
+        <div class="cemetery-grid" id="cemetery-grid"></div>
+      </section>
     </div>
   </main>
 
@@ -415,7 +514,10 @@
       <button class="modal-close" data-close="modal-detail" aria-label="Cerrar">✕</button>
       <div class="detail-layout">
         <div class="detail-art">
-          <img id="detail-img" alt="Lápida" />
+          <div class="detail-monument-stage">
+            <img id="detail-img" alt="Lápida" />
+            <div class="tomb-offerings detail-offerings" id="detail-offerings" aria-hidden="true"></div>
+          </div>
         </div>
         <div class="detail-info">
           <div class="detail-num" id="detail-num">#001</div>

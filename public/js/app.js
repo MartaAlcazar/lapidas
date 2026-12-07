@@ -526,19 +526,43 @@
     });
   }
 
+  function setEditorStep(stepNum, scrollIntoView) {
+    var step = Math.max(1, Math.min(3, Number(stepNum) || 1));
+    state.editorStep = step;
+
+    document.querySelectorAll(".step-pill").forEach(function (pill) {
+      var n = Number(pill.dataset.step);
+      pill.classList.toggle("active", n === step);
+      pill.classList.toggle("completed", n < step);
+      var numEl = pill.querySelector(".step-num");
+      if (numEl) numEl.textContent = n < step ? "✓" : String(n);
+    });
+
+    document.querySelectorAll(".epanel").forEach(function (p) {
+      p.classList.toggle("active", p.id === "epanel-step-" + step);
+    });
+
+    if (scrollIntoView && window.innerWidth <= 960) {
+      var col = $("controls-column");
+      if (col && col.scrollIntoView) {
+        col.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
   function bindEditorEvents() {
-    // Editor tabs
-    document.querySelectorAll(".etab").forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        var target = tab.dataset.etab;
-        document.querySelectorAll(".etab").forEach(function (t) {
-          t.classList.toggle("active", t === tab);
-        });
-        document.querySelectorAll(".epanel").forEach(function (p) {
-          p.classList.toggle("active", p.id === "epanel-" + target);
-        });
+    // 3-step wizard navigation (top pills + prev/next footer buttons)
+    document.querySelectorAll(".step-pill").forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        setEditorStep(pill.dataset.step, false);
       });
     });
+    document.querySelectorAll("[data-goto-step]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setEditorStep(btn.dataset.gotoStep, true);
+      });
+    });
+    setEditorStep(1, false);
 
     // Text inputs
     $("inp-header").addEventListener("input", function (e) {
@@ -681,23 +705,25 @@
       showToast("⬇ Imagen guardada en tu dispositivo");
     });
 
-    // Publish to server
+    // Publish to server (preview CTA + step 3 final CTA)
     $("btn-publish").addEventListener("click", publishTombstone);
+    $("btn-publish-step3").addEventListener("click", publishTombstone);
   }
 
   async function publishTombstone() {
     var name = (state.design.name || "").trim();
     if (!name) {
-      showToast("✍️ Escribe primero un nombre para grabar en la piedra");
-      // Switch to text tab and focus name
-      document.querySelector('.etab[data-etab="text"]').click();
+      showToast("✍️ Escribe primero un nombre en el Paso 2 para grabar en la piedra");
+      setEditorStep(2, true);
       $("inp-name").focus();
       return;
     }
 
-    var btn = $("btn-publish");
-    btn.disabled = true;
-    btn.textContent = "⏳ Grabando en piedra...";
+    var btns = [$("btn-publish"), $("btn-publish-step3")].filter(Boolean);
+    btns.forEach(function (b) {
+      b.disabled = true;
+      b.textContent = "⏳ Grabando en piedra...";
+    });
 
     try {
       // Export transparent PNG so it looks crisp on dark cemetery AND clean white thermal paper!
@@ -730,41 +756,169 @@
       $("btn-after-download").download = "lapida-" + (saved.number || 1) + ".png";
       $("modal-published").hidden = false;
     } catch (err) {
-      showToast("❌ No se pudo guardar la lápida. Revisa la conexión Wi-Fi.");
+      showToast("❌ No se pudo guardar la lápida. Revisa tu conexión.");
     } finally {
-      btn.disabled = false;
-      btn.textContent = "🪦 Colocar en el Cementerio";
+      btns.forEach(function (b) {
+        b.disabled = false;
+        b.textContent = "🪦 Colocar en el Cementerio";
+      });
     }
   }
 
-  // ==================== VISTA 2: CEMENTERIO EN DIRECTO ====================
-  function totalVotes(t) {
-    var v = t.votes || {};
-    return (v.graciosa || 0) + (v.dramatica || 0) + (v.poetica || 0);
+  // ==================== VISTA 2: CEMENTERIO ORGÁNICO EN DIRECTO ====================
+  function hashSeed(str) {
+    var h = 2166136261;
+    var s = String(str || "seed");
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function seededRand(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function candleSvg(delaySec) {
+    return (
+      '<svg viewBox="0 0 24 46" class="offering-candle" aria-hidden="true">' +
+        '<g class="candle-flame" style="--delay:' + delaySec.toFixed(2) + 's">' +
+          '<ellipse cx="12" cy="11" rx="6.5" ry="9" fill="rgba(255,184,72,0.34)"/>' +
+          '<path d="M12 2 C15.2 7.2 15.8 11.4 12 15.4 C8.2 11.4 8.8 7.2 12 2 Z" fill="#ffb84d"/>' +
+          '<path d="M12 6 C13.7 9 14 11.6 12 14 C10 11.6 10.3 9 12 6 Z" fill="#fff6d6"/>' +
+        "</g>" +
+        '<rect x="11.3" y="14.5" width="1.4" height="3.2" fill="#2c241b"/>' +
+        '<rect x="6.5" y="17.5" width="11" height="25" rx="2.4" fill="#efe6d2"/>' +
+        '<path d="M6.5 19.5 C8.5 18 10 21.8 11.5 23.2 C12.4 24 13.6 22 14.5 20.5 C15.6 19 16.5 20.2 17.5 19.5 L17.5 17.5 L6.5 17.5 Z" fill="#faf4e6"/>' +
+        '<rect x="14.2" y="18" width="2.5" height="24" rx="1" fill="rgba(120,98,68,0.22)"/>' +
+        '<ellipse cx="12" cy="43" rx="7.2" ry="2.2" fill="rgba(0,0,0,0.42)"/>' +
+      "</svg>"
+    );
+  }
+
+  var FLOWER_PALETTES = [
+    { petal: "#c44557", inner: "#f099a6" }, // Rosa carmesí
+    { petal: "#eadcc3", inner: "#d9b45a" }, // Lirio marfil
+    { petal: "#d9924c", inner: "#f5d08a" }, // Cempasúchil / Caléndula
+    { petal: "#9d7bb8", inner: "#dfd0ee" }, // Lavanda nocturna
+    { petal: "#d86b79", inner: "#f7c9cf" }  // Rosa antiguo
+  ];
+
+  function flowerSvg(variantIdx) {
+    var pal = FLOWER_PALETTES[variantIdx % FLOWER_PALETTES.length];
+    return (
+      '<svg viewBox="0 0 30 44" class="offering-flower" aria-hidden="true">' +
+        '<path d="M15 42 Q14.2 30 15.2 17" stroke="#4f744b" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="10.5" cy="31" rx="5.2" ry="2.4" transform="rotate(-28 10.5 31)" fill="#456742"/>' +
+        '<ellipse cx="19.8" cy="27" rx="5.2" ry="2.4" transform="rotate(26 19.8 27)" fill="#587f53"/>' +
+        '<g transform="translate(15 13)">' +
+          '<circle cx="0" cy="-5.2" r="4.6" fill="' + pal.petal + '"/>' +
+          '<circle cx="5" cy="-1.6" r="4.6" fill="' + pal.petal + '"/>' +
+          '<circle cx="3.1" cy="4.2" r="4.6" fill="' + pal.petal + '"/>' +
+          '<circle cx="-3.1" cy="4.2" r="4.6" fill="' + pal.petal + '"/>' +
+          '<circle cx="-5" cy="-1.6" r="4.6" fill="' + pal.petal + '"/>' +
+          '<circle cx="0" cy="0" r="3.4" fill="' + pal.inner + '"/>' +
+        "</g>" +
+      "</svg>"
+    );
+  }
+
+  // Posiciones físicas curadas alrededor de la base y costados de la lápida (velas + flores)
+  var CANDLE_SLOTS = [
+    { x: 18, y: 8, s: 0.96 },  { x: 82, y: 10, s: 0.92 },
+    { x: 31, y: 4, s: 0.88 },  { x: 69, y: 5, s: 0.94 },
+    { x: 10, y: 14, s: 0.82 }, { x: 90, y: 14, s: 0.84 },
+    { x: 46, y: 2, s: 0.86 },  { x: 56, y: 3, s: 0.82 },
+    { x: 24, y: 16, s: 0.78 }, { x: 76, y: 16, s: 0.8 },
+    { x: 38, y: 11, s: 0.76 }, { x: 63, y: 12, s: 0.76 },
+    { x: 14, y: 4, s: 0.84 },  { x: 86, y: 4, s: 0.82 }
+  ];
+
+  var FLOWER_SLOTS = [
+    { x: 26, y: 6, s: 0.95, r: -14 },  { x: 74, y: 7, s: 0.94, r: 15 },
+    { x: 14, y: 10, s: 0.9, r: -22 },  { x: 86, y: 10, s: 0.9, r: 21 },
+    { x: 41, y: 3, s: 0.86, r: -8 },   { x: 60, y: 3, s: 0.88, r: 10 },
+    { x: 50, y: 2, s: 0.84, r: 4 },    { x: 20, y: 16, s: 0.82, r: -18 },
+    { x: 80, y: 16, s: 0.82, r: 17 },  { x: 34, y: 12, s: 0.78, r: -11 },
+    { x: 66, y: 12, s: 0.78, r: 12 },  { x: 8, y: 5, s: 0.82, r: -26 },
+    { x: 92, y: 5, s: 0.82, r: 24 },   { x: 48, y: 10, s: 0.76, r: -5 }
+  ];
+
+  function buildOfferingsHtml(id, candleCount, flowerCount) {
+    var cNum = Math.min(Math.max(0, Number(candleCount || 0)), CANDLE_SLOTS.length);
+    var fNum = Math.min(Math.max(0, Number(flowerCount || 0)), FLOWER_SLOTS.length);
+    if (cNum === 0 && fNum === 0) return "";
+
+    var rng = seededRand(hashSeed(id + ":offerings"));
+    var html = "";
+
+    // Flowers slightly behind/intertwined at the base
+    for (var f = 0; f < fNum; f++) {
+      var fs = FLOWER_SLOTS[f];
+      var fx = fs.x + (rng() - 0.5) * 4;
+      var fy = fs.y + (rng() - 0.5) * 3;
+      var frot = fs.r + (rng() - 0.5) * 10;
+      var variant = Math.floor(rng() * FLOWER_PALETTES.length);
+      html +=
+        '<span class="offering-item" style="--ox:' + fx.toFixed(1) + "%;--oy:" + fy.toFixed(1) +
+        "px;--os:" + fs.s.toFixed(2) + ";--orot:" + frot.toFixed(1) + 'deg">' +
+          flowerSvg(variant) +
+        "</span>";
+    }
+
+    // Glowing flickering candles nestled around the stone
+    for (var c = 0; c < cNum; c++) {
+      var cs = CANDLE_SLOTS[c];
+      var cx = cs.x + (rng() - 0.5) * 3.5;
+      var cy = cs.y + (rng() - 0.5) * 2.5;
+      var delay = rng() * 1.8;
+      html +=
+        '<span class="offering-item" style="--ox:' + cx.toFixed(1) + "%;--oy:" + cy.toFixed(1) +
+        "px;--os:" + cs.s.toFixed(2) + ';--orot:0deg">' +
+          candleSvg(delay) +
+        "</span>";
+    }
+
+    return html;
   }
 
   function renderCemetery() {
     var list = state.tombstones.slice();
     var totalCandles = 0;
     var totalFlowers = 0;
+    var totalCry = 0;
+    var totalLaugh = 0;
     list.forEach(function (t) {
-      totalCandles += (t.reactions && t.reactions.candles) || 0;
-      totalFlowers += (t.reactions && t.reactions.flowers) || 0;
+      var r = t.reactions || {};
+      totalCandles += r.candles || 0;
+      totalFlowers += r.flowers || 0;
+      totalCry += r.cry || 0;
+      totalLaugh += r.laugh || 0;
     });
 
     $("cemetery-stats").innerHTML =
       "<span>🪦 " + list.length + (list.length === 1 ? " lápida" : " lápidas") + "</span> · " +
       "<span>🕯️ " + totalCandles + " velas</span> · " +
-      "<span>🌹 " + totalFlowers + " flores</span>";
+      "<span>🌹 " + totalFlowers + " flores</span> · " +
+      "<span>😭 " + totalCry + "</span> · " +
+      "<span>😂 " + totalLaugh + "</span>";
 
     $("cemetery-empty").hidden = list.length > 0;
+    $("cemetery-landscape").hidden = list.length === 0;
 
     // Sort
-    if (state.cemeterySort === "votes") {
-      list.sort(function (a, b) { return totalVotes(b) - totalVotes(a); });
-    } else if (state.cemeterySort === "candles") {
+    if (state.cemeterySort === "candles" || state.cemeterySort === "flowers" || state.cemeterySort === "laugh" || state.cemeterySort === "cry") {
+      var key = state.cemeterySort;
       list.sort(function (a, b) {
-        return ((b.reactions && b.reactions.candles) || 0) - ((a.reactions && a.reactions.candles) || 0);
+        return ((b.reactions && b.reactions[key]) || 0) - ((a.reactions && a.reactions[key]) || 0);
       });
     } else {
       list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
@@ -777,43 +931,59 @@
     var grid = $("cemetery-grid");
     grid.innerHTML = "";
 
-    list.forEach(function (t) {
-      var card = document.createElement("article");
-      card.className = "tomb-card";
+    list.forEach(function (t, idx) {
+      var rng = seededRand(hashSeed(t.id + ":plot"));
+      var waveY = (idx % 3 === 1 ? -18 : idx % 3 === 2 ? 14 : 0) + (rng() - 0.5) * 26;
+      var jitterX = (rng() - 0.5) * 14;
+      var tilt = (rng() - 0.5) * 3.8;
+      var scale = 0.94 + rng() * 0.1;
+
+      var plot = document.createElement("article");
+      plot.className = "tomb-plot";
+      plot.style.setProperty("--tx", jitterX.toFixed(1) + "px");
+      plot.style.setProperty("--ty", waveY.toFixed(1) + "px");
+      plot.style.setProperty("--rot", tilt.toFixed(2) + "deg");
+      plot.style.setProperty("--sc", scale.toFixed(3));
 
       var name = (t.design && t.design.name) || t.author || "Anónimo";
       var num = "#" + String(t.number || 1).padStart(3, "0");
       var r = t.reactions || {};
-      var v = t.votes || {};
+      var candleCount = r.candles || 0;
+      var flowerCount = r.flowers || 0;
+      var auraOpacity = Math.min(0.56, candleCount * 0.11);
 
-      card.innerHTML =
-        '<div class="tomb-card-art" data-open="' + escapeHtml(t.id) + '">' +
+      plot.innerHTML =
+        '<div class="tomb-monument-stage" data-open="' + escapeHtml(t.id) + '">' +
           '<span class="tomb-num-pill">' + num + "</span>" +
-          '<img src="' + escapeHtml(t.imageUrl) + '" alt="' + escapeHtml(name) + '" loading="lazy" />' +
+          '<div class="tomb-candle-aura" style="--aura:' + auraOpacity.toFixed(2) + '"></div>' +
+          '<div class="tomb-mound"></div>' +
+          '<img class="tomb-stone-img" src="' + escapeHtml(t.imageUrl) + '" alt="' + escapeHtml(name) + '" loading="lazy" />' +
+          '<div class="tomb-offerings" aria-hidden="true">' +
+            buildOfferingsHtml(t.id, candleCount, flowerCount) +
+          "</div>" +
         "</div>" +
-        '<div class="tomb-card-body">' +
+        '<div class="tomb-plate">' +
           '<div class="tomb-card-name">' + escapeHtml(name) + "</div>" +
           '<div class="react-row">' +
-            reactButtonHtml(t.id, "candles", "🕯️", r.candles || 0, "Encender vela") +
-            reactButtonHtml(t.id, "flowers", "🌹", r.flowers || 0, "Dejar flor") +
-            reactButtonHtml(t.id, "graciosa", "😂", v.graciosa || 0, "Más graciosa") +
-            reactButtonHtml(t.id, "dramatica", "🎭", v.dramatica || 0, "Más dramática") +
-            reactButtonHtml(t.id, "poetica", "✍️", v.poetica || 0, "Mejor epitafio") +
+            reactButtonHtml(t.id, "candles", "🕯️", candleCount, "Añadir vela alrededor de la lápida") +
+            reactButtonHtml(t.id, "flowers", "🌹", flowerCount, "Añadir flor alrededor de la lápida") +
+            reactButtonHtml(t.id, "cry", "😭", r.cry || 0, "Llanto") +
+            reactButtonHtml(t.id, "laugh", "😂", r.laugh || 0, "Risas") +
           "</div>" +
         "</div>";
 
-      card.querySelector("[data-open]").addEventListener("click", function () {
+      plot.querySelector("[data-open]").addEventListener("click", function () {
         openDetailModal(t.id);
       });
 
-      card.querySelectorAll(".react-btn").forEach(function (btn) {
+      plot.querySelectorAll(".react-btn").forEach(function (btn) {
         btn.addEventListener("click", function (ev) {
           ev.stopPropagation();
           toggleReaction(t.id, btn.dataset.kind);
         });
       });
 
-      grid.appendChild(card);
+      grid.appendChild(plot);
     });
   }
 
@@ -858,9 +1028,10 @@
     if (!state.showPodium) return;
 
     var categories = [
-      { key: "graciosa", title: "😂 Lápida Más Graciosa" },
-      { key: "dramatica", title: "🎭 Más Dramática" },
-      { key: "poetica", title: "✍️ Mejor Epitafio" }
+      { key: "laugh", title: "😂 Más Risas", unit: "risa", plural: "risas" },
+      { key: "cry", title: "😭 Más Llantos", unit: "llanto", plural: "llantos" },
+      { key: "candles", title: "🕯️ Más Velas", unit: "vela", plural: "velas" },
+      { key: "flowers", title: "🌹 Más Flores", unit: "flor", plural: "flores" }
     ];
 
     grid.innerHTML = "";
@@ -868,7 +1039,7 @@
       var best = null;
       var bestVal = 0;
       state.tombstones.forEach(function (t) {
-        var val = (t.votes && t.votes[cat.key]) || 0;
+        var val = (t.reactions && t.reactions[cat.key]) || 0;
         if (val > bestVal) {
           bestVal = val;
           best = t;
@@ -884,13 +1055,13 @@
           "<div>" +
             '<div class="podium-cat">' + cat.title + "</div>" +
             '<div class="podium-name">' + escapeHtml(name) + "</div>" +
-            '<div class="podium-score">' + bestVal + (bestVal === 1 ? " voto" : " votos") + "</div>" +
+            '<div class="podium-score">' + bestVal + " " + (bestVal === 1 ? cat.unit : cat.plural) + "</div>" +
           "</div>";
       } else {
         card.innerHTML =
           "<div>" +
             '<div class="podium-cat">' + cat.title + "</div>" +
-            '<div class="podium-score">Sin votos todavía — ¡vota en las tarjetas!</div>' +
+            '<div class="podium-score">Sin reacciones todavía</div>' +
           "</div>";
       }
       grid.appendChild(card);
@@ -903,7 +1074,9 @@
     state.detailId = id;
 
     var d = t.design || {};
+    var r = t.reactions || {};
     $("detail-img").src = t.imageUrl;
+    $("detail-offerings").innerHTML = buildOfferingsHtml(t.id, r.candles || 0, r.flowers || 0);
     $("detail-num").textContent = "LÁPIDA #" + String(t.number || 1).padStart(3, "0");
     $("detail-name").textContent = d.name || t.author || "Anónimo";
     $("detail-dates").textContent = d.dates || "";
@@ -914,15 +1087,12 @@
     $("detail-download").href = t.imageUrl;
     $("detail-download").download = "lapida-" + (t.number || 1) + ".png";
 
-    var r = t.reactions || {};
-    var v = t.votes || {};
     var reactBox = $("detail-reactions");
     reactBox.innerHTML =
-      reactButtonHtml(t.id, "candles", "🕯️ Vela", r.candles || 0, "Encender vela") +
-      reactButtonHtml(t.id, "flowers", "🌹 Flor", r.flowers || 0, "Dejar flor") +
-      reactButtonHtml(t.id, "graciosa", "😂 Graciosa", v.graciosa || 0, "Votar más graciosa") +
-      reactButtonHtml(t.id, "dramatica", "🎭 Dramática", v.dramatica || 0, "Votar más dramática") +
-      reactButtonHtml(t.id, "poetica", "✍️ Epitafio", v.poetica || 0, "Votar mejor epitafio");
+      reactButtonHtml(t.id, "candles", "🕯️ Vela", r.candles || 0, "Añadir vela") +
+      reactButtonHtml(t.id, "flowers", "🌹 Flor", r.flowers || 0, "Añadir flor") +
+      reactButtonHtml(t.id, "cry", "😭 Llanto", r.cry || 0, "Reaccionar con llanto") +
+      reactButtonHtml(t.id, "laugh", "😂 Risas", r.laugh || 0, "Reaccionar con risas");
 
     reactBox.querySelectorAll(".react-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1259,8 +1429,8 @@
       $("photo-controls").hidden = true;
       $("btn-remove-photo").hidden = true;
       syncEditorInputsFromState();
+      setEditorStep(1, true);
       renderEditorPreview();
-      $("inp-name").focus();
     });
 
     // Detail modal -> jump to print

@@ -339,7 +339,9 @@ class LapidasHandler(BaseHTTPRequestHandler):
                     },
                     "reactions": {
                         "candles": 0,
-                        "flowers": 0
+                        "flowers": 0,
+                        "cry": 0,
+                        "laugh": 0
                     },
                     "votes": {
                         "graciosa": 0,
@@ -378,7 +380,7 @@ class LapidasHandler(BaseHTTPRequestHandler):
                     self.send_error_json(404, "Tombstone not found")
                     return
 
-                if kind in ("candles", "flowers"):
+                if kind in ("candles", "flowers", "cry", "laugh"):
                     cur = target.setdefault("reactions", {}).get(kind, 0)
                     target["reactions"][kind] = max(0, cur + delta)
                 elif kind in ("graciosa", "dramatica", "poetica"):

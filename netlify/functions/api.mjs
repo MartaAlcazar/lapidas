@@ -151,7 +151,7 @@ export default async function handler(req) {
           cracks: Number(design.cracks ?? 15),
           hasPhoto: Boolean(design.hasPhoto)
         },
-        reactions: { candles: 0, flowers: 0 },
+        reactions: { candles: 0, flowers: 0, cry: 0, laugh: 0 },
         votes: { graciosa: 0, dramatica: 0, poetica: 0 },
         printed: false,
         printedCount: 0
@@ -183,7 +183,7 @@ export default async function handler(req) {
       const target = await store.get(`${TOMB_PREFIX}${tid}`, { type: "json" }).catch(() => null);
       if (!target) return errorResponse(404, "Lápida no encontrada");
 
-      if (kind === "candles" || kind === "flowers") {
+      if (kind === "candles" || kind === "flowers" || kind === "cry" || kind === "laugh") {
         target.reactions = target.reactions || {};
         target.reactions[kind] = Math.max(0, Number(target.reactions[kind] || 0) + delta);
       } else if (kind === "graciosa" || kind === "dramatica" || kind === "poetica") {

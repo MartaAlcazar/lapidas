@@ -1096,21 +1096,23 @@
       var rx = 82;
       var ry = 102;
       var photoY = cursorY + 70;
-      if (shape === "arch" || shape === "gothic" || shape === "baroque") {
-        photoY = 330;
+      if (shape === "arch" || shape === "gothic" || shape === "baroque" || shape === "pediment") {
+        photoY = 322;
+      } else if (shape === "obelisk") {
+        photoY = 365;
       } else if (shape === "cross") {
-        photoY = 465;
+        photoY = 460;
       } else if (shape === "heart") {
-        photoY = 415;
+        photoY = 410;
       }
       drawPhotoCameo(ctx, photoImg, W / 2, photoY, rx, ry, design);
-      cursorY = photoY + ry + 54;
+      cursorY = photoY + ry + 68;
     } else if (design.ornament && design.ornament !== "none") {
-      var ornY = shape === "cross" ? 400 : shape === "heart" ? 360 : shape === "obelisk" ? 330 : 285;
+      var ornY = shape === "cross" ? 388 : shape === "heart" ? 345 : shape === "obelisk" ? 316 : 266;
       drawOrnament(ctx, design.ornament, W / 2, ornY, 1.08, eng);
-      cursorY = ornY + 86;
+      cursorY = ornY + 126;
     } else {
-      cursorY += 35;
+      cursorY += 38;
     }
 
     ctx.textAlign = "center";

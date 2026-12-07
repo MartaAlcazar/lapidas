@@ -341,30 +341,141 @@ input[type="range"] {
   box-shadow: var(--shadow);
 }
 
-.editor-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  background: rgba(0, 0, 0, 0.25);
+.wizard-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 18px;
+  background: rgba(0, 0, 0, 0.3);
   border-bottom: 1px solid var(--border);
 }
 
-.etab {
-  border: none;
+.step-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 14px 10px;
+  padding: 7px 11px;
+  border-radius: 12px;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: all 0.16s ease;
+  text-align: left;
+  transition: all 0.18s ease;
+  flex: 1;
+  min-width: 0;
 }
 
-.etab.active {
+.step-pill:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+
+.step-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.step-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.step-kicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.step-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-pill.active {
+  background: rgba(212, 173, 95, 0.11);
+  border-color: rgba(212, 173, 95, 0.42);
   color: var(--gold-bright);
-  border-bottom-color: var(--gold);
-  background: rgba(212, 173, 95, 0.07);
+}
+
+.step-pill.active .step-num {
+  background: linear-gradient(135deg, #e2c179 0%, #bf913b 100%);
+  border-color: transparent;
+  color: #161108;
+  box-shadow: 0 0 14px rgba(212, 173, 95, 0.35);
+}
+
+.step-pill.completed .step-num {
+  background: rgba(121, 184, 130, 0.18);
+  border-color: rgba(121, 184, 130, 0.55);
+  color: #9be0a5;
+}
+
+.step-connector {
+  flex: 0 0 16px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.step-heading {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.step-badge {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--gold-dim);
+  border: 1px solid rgba(212, 173, 95, 0.32);
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.step-heading h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--text);
+}
+
+.step-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.step-nav-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .epanel {
@@ -682,7 +793,7 @@ input[type="range"] {
 
 .podium-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
 
@@ -724,70 +835,234 @@ input[type="range"] {
   color: var(--text-muted);
 }
 
-.cemetery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-  gap: 20px;
+/* ==================== PAISAJE ABSTRACTO DEL CEMENTERIO ==================== */
+
+.cemetery-landscape {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid rgba(214, 198, 165, 0.14);
+  overflow: hidden;
+  min-height: 540px;
+  background:
+    radial-gradient(circle at 78% 12%, rgba(232, 214, 176, 0.13) 0%, rgba(36, 44, 68, 0.25) 28%, rgba(12, 14, 21, 0) 60%),
+    radial-gradient(circle at 18% 22%, rgba(84, 99, 138, 0.14) 0%, rgba(12, 14, 21, 0) 48%),
+    linear-gradient(180deg, #111522 0%, #151927 36%, #0f121b 72%, #0a0c12 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
-.tomb-card {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+.landscape-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   overflow: hidden;
+}
+
+.landscape-moon {
+  position: absolute;
+  top: 28px;
+  right: 9%;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fbf5e6 0%, #dfd2b6 55%, rgba(212, 193, 152, 0.18) 100%);
+  box-shadow:
+    0 0 45px rgba(240, 224, 184, 0.34),
+    0 0 120px rgba(176, 196, 232, 0.18);
+  opacity: 0.72;
+}
+
+.landscape-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 70px;
+  width: 100%;
+  height: 360px;
+  display: block;
+}
+
+.landscape-mist {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 24% at 22% 48%, rgba(168, 184, 214, 0.06) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 22% at 78% 72%, rgba(212, 173, 95, 0.05) 0%, transparent 74%),
+    radial-gradient(ellipse 80% 18% at 50% 96%, rgba(154, 170, 202, 0.08) 0%, transparent 75%);
+}
+
+/* Disposición orgánica sobre colinas */
+.cemetery-grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 34px 26px;
+  padding: 58px 28px 66px;
+}
+
+.tomb-plot {
+  position: relative;
+  width: 248px;
   display: flex;
   flex-direction: column;
-  transition: transform 0.18s ease, border-color 0.18s ease;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  align-items: center;
+  transform: translate(var(--tx, 0px), var(--ty, 0px));
+  transition: transform 0.25s ease, z-index 0.1s;
 }
 
-.tomb-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
+.tomb-plot:hover {
+  z-index: 12;
 }
 
-.tomb-card-art {
+.tomb-monument-stage {
   position: relative;
-  background: radial-gradient(circle at 50% 35%, #242936 0%, #11131a 82%);
-  padding: 16px 14px 10px;
+  width: 230px;
+  padding: 14px 10px 22px;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  transition: transform 0.22s ease;
 }
 
-.tomb-card-art img {
+.tomb-plot:hover .tomb-monument-stage {
+  transform: translateY(-5px) scale(1.025);
+}
+
+.tomb-candle-aura {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 190, 92, var(--aura, 0)) 0%, rgba(255, 148, 48, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tomb-mound {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 224px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(44, 52, 46, 0.72) 0%, rgba(16, 20, 24, 0.92) 62%, rgba(8, 10, 14, 0) 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tomb-stone-img {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-height: 310px;
+  max-height: 295px;
   object-fit: contain;
   display: block;
+  transform: rotate(var(--rot, 0deg)) scale(var(--sc, 1));
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.58));
+  transition: filter 0.22s ease;
+}
+
+.tomb-plot:hover .tomb-stone-img {
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.72));
 }
 
 .tomb-num-pill {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  background: rgba(10, 12, 16, 0.72);
-  border: 1px solid var(--border);
+  top: 4px;
+  left: 8px;
+  z-index: 5;
+  background: rgba(10, 12, 18, 0.74);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(212, 173, 95, 0.28);
   color: var(--gold-bright);
   font-family: var(--font-display);
-  font-size: 11px;
-  padding: 3px 8px;
+  font-size: 10px;
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
-.tomb-card-body {
-  padding: 12px 14px 14px;
+/* Capa de velas y flores físicas alrededor de la base de cada lápida */
+.tomb-offerings {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 110px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.offering-item {
+  position: absolute;
+  bottom: var(--oy, 6px);
+  left: var(--ox, 50%);
+  transform: translateX(-50%) scale(var(--os, 1)) rotate(var(--orot, 0deg));
+  transform-origin: bottom center;
+  animation: offeringPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.offering-candle {
+  width: 24px;
+  height: 46px;
+  filter: drop-shadow(0 0 9px rgba(255, 196, 94, 0.72));
+}
+
+.offering-flower {
+  width: 30px;
+  height: 44px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
+}
+
+.candle-flame {
+  transform-origin: 12px 14px;
+  animation: candleFlicker 1.9s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes candleFlicker {
+  0% { transform: scale(0.95, 0.96) rotate(-2deg); opacity: 0.9; }
+  45% { transform: scale(1.06, 1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(0.98, 1.03) rotate(-1deg); opacity: 0.94; }
+}
+
+@keyframes offeringPop {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.45); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(var(--os, 1)) rotate(var(--orot, 0deg)); }
+}
+
+/* Placa flotante de nombre + 4 reacciones bajo la lápida */
+.tomb-plate {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  margin-top: -6px;
+  padding: 9px 11px 10px;
+  background: rgba(15, 18, 26, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(214, 198, 165, 0.16);
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
 }
 
 .tomb-card-name {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -796,7 +1071,8 @@ input[type="range"] {
 .react-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
 }
 
 .react-btn {
@@ -804,11 +1080,11 @@ input[type="range"] {
   align-items: center;
   gap: 4px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -817,6 +1093,7 @@ input[type="range"] {
 .react-btn:hover {
   border-color: var(--border-strong);
   color: var(--text);
+  transform: translateY(-1px);
 }
 
 .react-btn.voted {
@@ -1327,14 +1604,25 @@ body.projector-active .view {
 .detail-art {
   background: radial-gradient(circle at 50% 35%, #232732 0%, #101218 80%);
   border-radius: 14px;
-  padding: 14px;
+  padding: 16px 14px 22px;
   text-align: center;
+}
+
+.detail-monument-stage {
+  position: relative;
+  display: inline-block;
+  width: 100%;
 }
 
 .detail-art img {
   width: 100%;
-  max-height: 440px;
+  max-height: 430px;
   object-fit: contain;
+  display: block;
+}
+
+.detail-offerings {
+  bottom: -6px;
 }
 
 .detail-num {
@@ -1445,7 +1733,39 @@ body.projector-active .view {
   }
 
   .podium-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wizard-stepper {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .step-pill {
+    padding: 6px 6px;
+    gap: 6px;
+  }
+
+  .step-kicker {
+    display: none;
+  }
+
+  .step-connector {
+    flex: 0 0 8px;
+  }
+
+  .cemetery-grid {
+    padding: 36px 14px 48px;
+    gap: 26px 16px;
+  }
+
+  .tomb-plot {
+    width: 215px;
+    transform: translate(0, 0);
+  }
+
+  .tomb-monument-stage {
+    width: 205px;
   }
 
   .detail-layout {
