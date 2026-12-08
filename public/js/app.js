@@ -162,16 +162,19 @@
     }
 
     if (viewName === "cemetery") {
+      updateMiniPreviewVisibility();
       renderCemetery();
       requestAnimationFrame(function () {
         if (!cemeteryMap.hasUserInteracted) fitCemeteryMap();
       });
     } else if (viewName === "print") {
+      updateMiniPreviewVisibility();
       renderHostBar();
       renderPrintQueue();
       updatePrintPreview();
     } else {
       renderEditorPreview();
+      requestAnimationFrame(updateMiniPreviewVisibility);
     }
   }
 
@@ -332,6 +335,57 @@
 
   // ==================== VISTA 1: EDITOR ====================
   var renderQueued = false;
+  var mainCanvasVisible = true;
+
+  function updateMiniPreviewVisibility() {
+    var dock = $("mini-preview-dock");
+    if (!dock) return;
+    var shouldShow = state.view === "editor" && !mainCanvasVisible;
+    dock.hidden = !shouldShow;
+  }
+
+  function initMiniPreviewObserver() {
+    var stage = $("preview-stage");
+    var dock = $("mini-preview-dock");
+    if (!stage || !dock) return;
+
+    function scrollToPreviewTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("btn-mini-top").addEventListener("click", function (e) {
+      e.stopPropagation();
+      scrollToPreviewTop();
+    });
+
+    $("mini-preview-body").addEventListener("click", scrollToPreviewTop);
+
+    $("btn-mini-toggle").addEventListener("click", function (e) {
+      e.stopPropagation();
+      var collapsed = dock.classList.toggle("is-collapsed");
+      $("btn-mini-toggle").textContent = collapsed ? "+" : "−";
+    });
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(
+        function (entries) {
+          if (entries && entries[0]) {
+            mainCanvasVisible = entries[0].isIntersecting;
+            updateMiniPreviewVisibility();
+          }
+        },
+        { threshold: 0.15 }
+      );
+      observer.observe(stage);
+    } else {
+      window.addEventListener("scroll", function () {
+        var r = stage.getBoundingClientRect();
+        mainCanvasVisible = r.bottom > 80 && r.top < window.innerHeight;
+        updateMiniPreviewVisibility();
+      }, { passive: true });
+    }
+  }
+
   function renderEditorPreview() {
     if (renderQueued) return;
     renderQueued = true;
@@ -339,6 +393,12 @@
       renderQueued = false;
       var canvas = $("tombstone-canvas");
       Engine.renderTombstone(canvas, state.design, state.photoImg, { transparentBg: true });
+      var mini = $("mini-tombstone-canvas");
+      if (mini) {
+        var mctx = mini.getContext("2d");
+        mctx.clearRect(0, 0, mini.width, mini.height);
+        mctx.drawImage(canvas, 0, 0, mini.width, mini.height);
+      }
     });
   }
 
@@ -2161,6 +2221,7 @@
     buildEditorControls();
     bindEditorEvents();
     bindGlobalAndPanelEvents();
+    initMiniPreviewObserver();
     initCemeteryMap();
     initRouteFromPath();
     renderEditorPreview();

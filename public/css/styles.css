@@ -2044,6 +2044,96 @@ body.projector-active .cemetery-landscape {
   gap: 8px;
 }
 
+/* ==================== VENTANA FLOTANTE DE VISTA PREVIA ==================== */
+
+.mini-preview-dock {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 65;
+  width: 132px;
+  background: var(--paper-pure);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(18, 19, 21, 0.22);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.mini-preview-dock.is-collapsed {
+  width: auto;
+}
+
+.mini-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  background: var(--ink);
+  color: var(--paper-pure);
+}
+
+.mini-preview-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.mini-preview-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mini-bar-btn {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(246, 245, 241, 0.35);
+  background: transparent;
+  color: var(--paper-pure);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-bar-btn:hover {
+  background: var(--paper-pure);
+  color: var(--ink);
+}
+
+.mini-preview-body {
+  background: linear-gradient(180deg, #e5e3dc 0%, #dad8d0 100%);
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-preview-dock.is-collapsed .mini-preview-body {
+  display: none;
+}
+
+#mini-tombstone-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .mini-preview-dock {
+    right: 10px;
+    bottom: 10px;
+    width: 112px;
+  }
+}
+
 .toast {
   position: fixed;
   bottom: 22px;

@@ -53,7 +53,7 @@
     <div class="editor-layout">
       <!-- Columna izquierda: Vista previa de la piedra -->
       <section class="preview-column">
-        <div class="preview-stage">
+        <div class="preview-stage" id="preview-stage">
           <canvas id="tombstone-canvas" width="900" height="1260"></canvas>
         </div>
 
@@ -599,6 +599,20 @@
       </div>
     </div>
   </div>
+
+  <!-- VENTANA FLOTANTE DE VISTA PREVIA EN VIVO (cuando el canvas principal sale de pantalla) -->
+  <aside class="mini-preview-dock no-print" id="mini-preview-dock" hidden aria-label="Vista previa flotante de la lápida">
+    <div class="mini-preview-bar">
+      <span class="mini-preview-label">VISTA PREVIA</span>
+      <div class="mini-preview-btns">
+        <button class="mini-bar-btn" id="btn-mini-top" type="button" title="Subir a la vista grande">↑</button>
+        <button class="mini-bar-btn" id="btn-mini-toggle" type="button" title="Minimizar / mostrar">−</button>
+      </div>
+    </div>
+    <div class="mini-preview-body" id="mini-preview-body" role="button" tabindex="0" title="Pulsa para subir a la vista grande">
+      <canvas id="mini-tombstone-canvas" width="240" height="336"></canvas>
+    </div>
+  </aside>
 
   <!-- TOAST -->
   <div class="toast no-print" id="toast" hidden></div>
