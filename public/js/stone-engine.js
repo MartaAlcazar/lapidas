@@ -290,14 +290,6 @@
     var p1X = 76, p1W = W - 152, p1H = 56;
     var p2X = 48, p2W = W - 96, p2H = 52;
 
-    // Ground shadow beneath monument
-    var shGrad = ctx.createRadialGradient(W / 2, topY + 114, 40, W / 2, topY + 114, W * 0.48);
-    shGrad.addColorStop(0, "rgba(0,0,0,0.42)");
-    shGrad.addColorStop(0.65, "rgba(0,0,0,0.16)");
-    shGrad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = shGrad;
-    ctx.fillRect(0, topY + 70, W, 110);
-
     function stoneBlock(x, y, w, h, bevel) {
       ctx.save();
       ctx.beginPath();
@@ -1020,19 +1012,7 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    // 1. Stone thickness / 3D extruded slab shadow behind the monument
-    ctx.save();
-    ctx.translate(16, 12);
-    traceShapePath(ctx, shape, 0);
-    ctx.fillStyle = stoneCfg.edgeDark;
-    ctx.shadowColor = "rgba(0,0,0,0.48)";
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetX = 12;
-    ctx.shadowOffsetY = 18;
-    ctx.fill();
-    ctx.restore();
-
-    // Subtle carved thickness side rim
+    // 1. Subtle carved 3D stone thickness rim (sin sombra difuminada debajo)
     ctx.save();
     ctx.translate(8, 6);
     traceShapePath(ctx, shape, 0);
