@@ -1119,9 +1119,10 @@
     ctx.textBaseline = "middle";
 
     // Header (e.g. R.I.P. / AQUÍ YACE)
+    var titleWeight = fontCfg.titleWeight || "700";
     var headerText = (design.header || "").trim();
     if (headerText) {
-      ctx.font = "600 34px " + fontCfg.titleFamily;
+      ctx.font = titleWeight + " 34px " + fontCfg.titleFamily;
       drawChiseledText(ctx, headerText.toUpperCase(), W / 2, cursorY, eng, safeWidth);
       cursorY += 54;
     }
@@ -1130,10 +1131,10 @@
     var rawName = (design.name || "Tu Nombre").trim();
     var displayName = fontCfg.uppercaseTitle ? rawName.toUpperCase() : rawName;
     var nameSize = 64;
-    ctx.font = "700 " + nameSize + "px " + fontCfg.titleFamily;
+    ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
     while (nameSize > 36 && ctx.measureText(displayName).width > safeWidth * 1.45) {
       nameSize -= 3;
-      ctx.font = "700 " + nameSize + "px " + fontCfg.titleFamily;
+      ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
     }
     var nameLines = wrapLines(ctx, displayName, safeWidth, 2);
     for (var nl = 0; nl < nameLines.length; nl++) {

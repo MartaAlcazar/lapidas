@@ -7,8 +7,7 @@ window.LAPIDAS_PRESETS = {
     { id: "baroque", label: "Barroco", icon: "❦" },
     { id: "pediment", label: "Templete", icon: "△" },
     { id: "cross", label: "Corona Cruz", icon: "✝" },
-    { id: "obelisk", label: "Estela", icon: "⬟" },
-    { id: "heart", label: "Corazón", icon: "♥" }
+    { id: "obelisk", label: "Estela", icon: "⬟" }
   ],
 
   stones: [
@@ -94,41 +93,12 @@ window.LAPIDAS_PRESETS = {
 
   fonts: [
     {
-      id: "cinzel",
-      label: "Romana Cincel",
-      titleFamily: "'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif",
-      bodyFamily: "'Cormorant Garamond', 'Palatino Linotype', Georgia, serif",
-      uppercaseTitle: true
-    },
-    {
-      id: "decorative",
-      label: "Imperial Barroca",
-      titleFamily: "'Cinzel Decorative', 'Cinzel', Georgia, serif",
-      bodyFamily: "'EB Garamond', Georgia, serif",
-      uppercaseTitle: true
-    },
-    {
-      id: "gothic",
-      label: "Gótica Legible",
-      titleFamily: "'Grenze Gotisch', Georgia, serif",
-      bodyFamily: "'EB Garamond', Georgia, serif",
+      id: "ibarra",
+      label: "Ibarra Real Bold",
+      titleFamily: "'Ibarra Real Nova', Georgia, serif",
+      bodyFamily: "'Ibarra Real Nova', Georgia, serif",
+      titleWeight: "700",
       uppercaseTitle: false,
-      italicBody: true
-    },
-    {
-      id: "editorial",
-      label: "Clásica Editorial",
-      titleFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
-      bodyFamily: "'EB Garamond', Georgia, serif",
-      uppercaseTitle: false,
-      italicBody: true
-    },
-    {
-      id: "garamond",
-      label: "Epitafio Antiguo",
-      titleFamily: "'EB Garamond', 'Garamond', Georgia, serif",
-      bodyFamily: "'Cormorant Garamond', Georgia, serif",
-      uppercaseTitle: true,
       italicBody: true
     },
     {
@@ -136,8 +106,63 @@ window.LAPIDAS_PRESETS = {
       label: "Comic Sans",
       titleFamily: "'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive",
       bodyFamily: "'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive",
+      titleWeight: "700",
       uppercaseTitle: false,
       italicBody: false
+    },
+    {
+      id: "sancreek",
+      label: "Sancreek",
+      titleFamily: "'Sancreek', Georgia, serif",
+      bodyFamily: "'Ibarra Real Nova', Georgia, serif",
+      titleWeight: "400",
+      uppercaseTitle: false,
+      italicBody: true
+    },
+    {
+      id: "manufacturing",
+      label: "Manufacturing Consent",
+      titleFamily: "'Manufacturing Consent', Georgia, serif",
+      bodyFamily: "'Ibarra Real Nova', Georgia, serif",
+      titleWeight: "400",
+      uppercaseTitle: false,
+      italicBody: true
+    },
+    {
+      id: "amarante",
+      label: "Amarante",
+      titleFamily: "'Amarante', Georgia, serif",
+      bodyFamily: "'Cormorant Garamond', Georgia, serif",
+      titleWeight: "400",
+      uppercaseTitle: false,
+      italicBody: true
+    },
+    {
+      id: "cinzel",
+      label: "Romana Cincel",
+      titleFamily: "'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif",
+      bodyFamily: "'Cormorant Garamond', 'Palatino Linotype', Georgia, serif",
+      titleWeight: "700",
+      uppercaseTitle: true,
+      italicBody: true
+    },
+    {
+      id: "imfell",
+      label: "Epitafio S. XVII",
+      titleFamily: "'IM Fell English', Georgia, serif",
+      bodyFamily: "'IM Fell English', Georgia, serif",
+      titleWeight: "400",
+      uppercaseTitle: false,
+      italicBody: true
+    },
+    {
+      id: "editorial",
+      label: "Editorial Clásica",
+      titleFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
+      bodyFamily: "'Cormorant Garamond', Georgia, serif",
+      titleWeight: "700",
+      uppercaseTitle: false,
+      italicBody: true
     }
   ],
 

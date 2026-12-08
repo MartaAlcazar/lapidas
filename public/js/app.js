@@ -35,7 +35,7 @@
       cause: "",
       shape: "arch",
       stone: "carrara",
-      font: "cinzel",
+      font: "ibarra",
       engraving: "chiseled",
       border: "double",
       ornament: "laurel",
@@ -267,7 +267,10 @@
             updatePrintPreview();
           }
         }
-        if (state.detailId) openDetailModal(state.detailId);
+        if (state.detailId) {
+          var curDetail = state.tombstones.find(function (x) { return x.id === state.detailId; });
+          if (curDetail) syncDetailReactions(curDetail, true);
+        }
       }
     } catch (e) {}
   }
@@ -804,28 +807,115 @@
     );
   }
 
-  var FLOWER_PALETTES = [
-    { petal: "#c44557", inner: "#f099a6" }, // Rosa carmesí
-    { petal: "#eadcc3", inner: "#d9b45a" }, // Lirio marfil
-    { petal: "#d9924c", inner: "#f5d08a" }, // Cempasúchil / Caléndula
-    { petal: "#9d7bb8", inner: "#dfd0ee" }, // Lavanda nocturna
-    { petal: "#d86b79", inner: "#f7c9cf" }  // Rosa antiguo
-  ];
+  // 6 modelos botánicos distintos que van alternándose al añadir flores
+  function flowerSvg(modelIdx) {
+    var m = modelIdx % 6;
 
-  function flowerSvg(variantIdx) {
-    var pal = FLOWER_PALETTES[variantIdx % FLOWER_PALETTES.length];
+    // 0: Rosa carmesí clásica en espiral
+    if (m === 0) {
+      return (
+        '<svg viewBox="0 0 32 46" class="offering-flower" aria-hidden="true">' +
+          '<path d="M16 44 Q15 32 16 18" stroke="#3f6640" stroke-width="2.3" fill="none" stroke-linecap="round"/>' +
+          '<path d="M15.5 32 Q9 29 7 25 Q12 24 15.5 29 Z" fill="#467047"/>' +
+          '<path d="M16.2 28 Q23 25 25 21 Q20 20 16.2 25 Z" fill="#3a5e3b"/>' +
+          '<path d="M12 18 L16 21 L20 18 L18 15 L14 15 Z" fill="#4f7c4f"/>' +
+          '<g transform="translate(16 12)">' +
+            '<circle cx="-4" cy="1" r="5.2" fill="#9c2538"/>' +
+            '<circle cx="4" cy="1" r="5.2" fill="#a82a3e"/>' +
+            '<circle cx="0" cy="-2.8" r="5.5" fill="#c4374e"/>' +
+            '<circle cx="0" cy="1.8" r="4.8" fill="#b72f45"/>' +
+            '<path d="M-3.2 0.2 C-3.2 -2.8 2.8 -3.2 3 0 C3.2 2.4 -1.6 3.1 -2 0.8 C-2.2 -0.6 0.8 -1.2 1 0.1" stroke="#f299a7" stroke-width="1.35" fill="none" stroke-linecap="round"/>' +
+          "</g>" +
+        "</svg>"
+      );
+    }
+
+    // 1: Lirio / Cala blanca elegante
+    if (m === 1) {
+      return (
+        '<svg viewBox="0 0 32 46" class="offering-flower" aria-hidden="true">' +
+          '<path d="M16 44 Q18 31 15 19" stroke="#476e4a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M16 37 Q8 30 9 20 Q13 27 16.5 34 Z" fill="#517b53"/>' +
+          '<path d="M15 21 C8 19 6 10 14 4 C18 7 25 10 23 16 C21 20 18 22 15 21 Z" fill="#f3ede0"/>' +
+          '<path d="M14.5 20 C11 16 11 10 14.5 6 C17.5 9 19 14 16 20 Z" fill="#dfd5c0"/>' +
+          '<path d="M15.4 17 Q15.6 11 16.6 8" stroke="#e0b243" stroke-width="2.4" stroke-linecap="round"/>' +
+        "</svg>"
+      );
+    }
+
+    // 2: Margarita silvestre radiante
+    if (m === 2) {
+      return (
+        '<svg viewBox="0 0 32 46" class="offering-flower" aria-hidden="true">' +
+          '<path d="M16 44 Q14.5 31 16 17" stroke="#4d7549" stroke-width="2.1" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="11" cy="32" rx="4.8" ry="2" transform="rotate(-32 11 32)" fill="#4b7347"/>' +
+          '<ellipse cx="20.5" cy="28" rx="4.8" ry="2" transform="rotate(28 20.5 28)" fill="#598354"/>' +
+          '<g transform="translate(16 13)">' +
+            '<ellipse cx="0" cy="-6.8" rx="2.3" ry="5.2" fill="#f6f2e8"/>' +
+            '<ellipse cx="0" cy="6.8" rx="2.3" ry="5.2" fill="#f6f2e8"/>' +
+            '<ellipse cx="-6.8" cy="0" rx="5.2" ry="2.3" fill="#f6f2e8"/>' +
+            '<ellipse cx="6.8" cy="0" rx="5.2" ry="2.3" fill="#f6f2e8"/>' +
+            '<ellipse cx="-4.8" cy="-4.8" rx="2.2" ry="5" transform="rotate(-45 -4.8 -4.8)" fill="#ece6d8"/>' +
+            '<ellipse cx="4.8" cy="-4.8" rx="2.2" ry="5" transform="rotate(45 4.8 -4.8)" fill="#ece6d8"/>' +
+            '<ellipse cx="-4.8" cy="4.8" rx="2.2" ry="5" transform="rotate(45 -4.8 4.8)" fill="#ece6d8"/>' +
+            '<ellipse cx="4.8" cy="4.8" rx="2.2" ry="5" transform="rotate(-45 4.8 4.8)" fill="#ece6d8"/>' +
+            '<circle cx="0" cy="0" r="3.9" fill="#e5af3b"/>' +
+            '<circle cx="-0.8" cy="-0.8" r="1.4" fill="#f9d878"/>' +
+          "</g>" +
+        "</svg>"
+      );
+    }
+
+    // 3: Tulipán esculpido burdeos/ciruela
+    if (m === 3) {
+      return (
+        '<svg viewBox="0 0 32 46" class="offering-flower" aria-hidden="true">' +
+          '<path d="M16 44 L16 20" stroke="#476e48" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M16 41 Q8 31 9 20 Q13 28 16 37 Z" fill="#4f7a50"/>' +
+          '<path d="M16 40 Q24 31 23 22 Q19 29 16 36 Z" fill="#3f6540"/>' +
+          '<path d="M16 22 C9 22 7 13 10 6 C12.5 9 14.5 11 16 11 C17.5 11 19.5 9 22 6 C25 13 23 22 16 22 Z" fill="#b44675"/>' +
+          '<path d="M16 22 C12 21 11 13 16 5 C21 13 20 21 16 22 Z" fill="#d46393"/>' +
+        "</svg>"
+      );
+    }
+
+    // 4: Caléndula / Cempasúchil dorado frondoso
+    if (m === 4) {
+      return (
+        '<svg viewBox="0 0 32 46" class="offering-flower" aria-hidden="true">' +
+          '<path d="M16 44 Q16.5 31 15.8 18" stroke="#446941" stroke-width="2.3" fill="none" stroke-linecap="round"/>' +
+          '<path d="M15.8 31 L10 27 M15.8 28 L22 24" stroke="#4d7849" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<g transform="translate(16 13)">' +
+            '<circle cx="0" cy="-6" r="4.2" fill="#d97b29"/>' +
+            '<circle cx="5.5" cy="-2.5" r="4.2" fill="#d97b29"/>' +
+            '<circle cx="4.2" cy="4.2" r="4.2" fill="#d97b29"/>' +
+            '<circle cx="-4.2" cy="4.2" r="4.2" fill="#d97b29"/>' +
+            '<circle cx="-5.5" cy="-2.5" r="4.2" fill="#d97b29"/>' +
+            '<circle cx="0" cy="-3.2" r="3.6" fill="#ee9d38"/>' +
+            '<circle cx="3.2" cy="1.2" r="3.6" fill="#ee9d38"/>' +
+            '<circle cx="-3.2" cy="1.2" r="3.6" fill="#ee9d38"/>' +
+            '<circle cx="0" cy="0" r="3" fill="#f8c963"/>' +
+          "</g>" +
+        "</svg>"
+      );
+    }
+
+    // 5: Espiga de lavanda nocturna
     return (
-      '<svg viewBox="0 0 30 44" class="offering-flower" aria-hidden="true">' +
-        '<path d="M15 42 Q14.2 30 15.2 17" stroke="#4f744b" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="10.5" cy="31" rx="5.2" ry="2.4" transform="rotate(-28 10.5 31)" fill="#456742"/>' +
-        '<ellipse cx="19.8" cy="27" rx="5.2" ry="2.4" transform="rotate(26 19.8 27)" fill="#587f53"/>' +
-        '<g transform="translate(15 13)">' +
-          '<circle cx="0" cy="-5.2" r="4.6" fill="' + pal.petal + '"/>' +
-          '<circle cx="5" cy="-1.6" r="4.6" fill="' + pal.petal + '"/>' +
-          '<circle cx="3.1" cy="4.2" r="4.6" fill="' + pal.petal + '"/>' +
-          '<circle cx="-3.1" cy="4.2" r="4.6" fill="' + pal.petal + '"/>' +
-          '<circle cx="-5" cy="-1.6" r="4.6" fill="' + pal.petal + '"/>' +
-          '<circle cx="0" cy="0" r="3.4" fill="' + pal.inner + '"/>' +
+      '<svg viewBox="0 0 32 46" class="offering-flower" aria-hidden="true">' +
+        '<path d="M16 44 Q15.5 30 16 8" stroke="#537558" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M15.8 36 Q10 31 9 25 Q13 29 15.8 33 Z" fill="#597e5e"/>' +
+        '<path d="M16.2 35 Q22 30 23 24 Q19 28 16.2 32 Z" fill="#4b6c50"/>' +
+        '<g fill="#9e7ac7">' +
+          '<ellipse cx="16" cy="7" rx="2.4" ry="3.2"/>' +
+          '<ellipse cx="13" cy="11" rx="2.6" ry="2.4" transform="rotate(-24 13 11)"/>' +
+          '<ellipse cx="19" cy="11" rx="2.6" ry="2.4" transform="rotate(24 19 11)"/>' +
+          '<ellipse cx="12.6" cy="16" rx="2.8" ry="2.5" transform="rotate(-24 12.6 16)" fill="#b292d8"/>' +
+          '<ellipse cx="19.4" cy="16" rx="2.8" ry="2.5" transform="rotate(24 19.4 16)" fill="#b292d8"/>' +
+          '<ellipse cx="13" cy="21" rx="2.8" ry="2.5" transform="rotate(-20 13 21)" fill="#8963b5"/>' +
+          '<ellipse cx="19" cy="21" rx="2.8" ry="2.5" transform="rotate(20 19 21)" fill="#8963b5"/>' +
+          '<ellipse cx="16" cy="13.5" rx="2.4" ry="2.6" fill="#cbb1eb"/>' +
+          '<ellipse cx="16" cy="18.5" rx="2.4" ry="2.6" fill="#a884d1"/>' +
         "</g>" +
       "</svg>"
     );
@@ -852,46 +942,153 @@
     { x: 92, y: 5, s: 0.82, r: 24 },   { x: 48, y: 10, s: 0.76, r: -5 }
   ];
 
-  function buildOfferingsHtml(id, candleCount, flowerCount) {
-    var cNum = Math.min(Math.max(0, Number(candleCount || 0)), CANDLE_SLOTS.length);
-    var fNum = Math.min(Math.max(0, Number(flowerCount || 0)), FLOWER_SLOTS.length);
-    if (cNum === 0 && fNum === 0) return "";
+  function createOfferingElement(id, type, index, animateNew) {
+    var rng = seededRand(hashSeed(id + ":" + type + ":" + index));
+    var span = document.createElement("span");
+    span.className = "offering-item" + (animateNew ? " offering-new" : "");
+    span.dataset.offeringKey = type + "-" + index;
 
-    var rng = seededRand(hashSeed(id + ":offerings"));
-    var html = "";
-
-    // Flowers slightly behind/intertwined at the base
-    for (var f = 0; f < fNum; f++) {
-      var fs = FLOWER_SLOTS[f];
+    if (type === "flower") {
+      var fs = FLOWER_SLOTS[index];
       var fx = fs.x + (rng() - 0.5) * 4;
       var fy = fs.y + (rng() - 0.5) * 3;
       var frot = fs.r + (rng() - 0.5) * 10;
-      var variant = Math.floor(rng() * FLOWER_PALETTES.length);
-      html +=
-        '<span class="offering-item" style="--ox:' + fx.toFixed(1) + "%;--oy:" + fy.toFixed(1) +
-        "px;--os:" + fs.s.toFixed(2) + ";--orot:" + frot.toFixed(1) + 'deg">' +
-          flowerSvg(variant) +
-        "</span>";
-    }
-
-    // Glowing flickering candles nestled around the stone
-    for (var c = 0; c < cNum; c++) {
-      var cs = CANDLE_SLOTS[c];
+      var startModel = hashSeed(id + ":flowerStart") % 6;
+      span.style.setProperty("--ox", fx.toFixed(1) + "%");
+      span.style.setProperty("--oy", fy.toFixed(1) + "px");
+      span.style.setProperty("--os", fs.s.toFixed(2));
+      span.style.setProperty("--orot", frot.toFixed(1) + "deg");
+      span.innerHTML = flowerSvg(startModel + index);
+    } else {
+      var cs = CANDLE_SLOTS[index];
       var cx = cs.x + (rng() - 0.5) * 3.5;
       var cy = cs.y + (rng() - 0.5) * 2.5;
       var delay = rng() * 1.8;
-      html +=
-        '<span class="offering-item" style="--ox:' + cx.toFixed(1) + "%;--oy:" + cy.toFixed(1) +
-        "px;--os:" + cs.s.toFixed(2) + ';--orot:0deg">' +
-          candleSvg(delay) +
-        "</span>";
+      span.style.setProperty("--ox", cx.toFixed(1) + "%");
+      span.style.setProperty("--oy", cy.toFixed(1) + "px");
+      span.style.setProperty("--os", cs.s.toFixed(2));
+      span.style.setProperty("--orot", "0deg");
+      span.innerHTML = candleSvg(delay);
     }
-
-    return html;
+    return span;
   }
 
-  function renderCemetery() {
-    var list = state.tombstones.slice();
+  // Actualiza velas y flores físicas SIN tocar ni hacer rebotar las ya existentes
+  function syncOfferingsContainer(container, id, candleCount, flowerCount, animateNew) {
+    var targetFlowers = Math.min(Math.max(0, Number(flowerCount || 0)), FLOWER_SLOTS.length);
+    var targetCandles = Math.min(Math.max(0, Number(candleCount || 0)), CANDLE_SLOTS.length);
+
+    var existing = {};
+    Array.prototype.slice.call(container.children).forEach(function (el) {
+      existing[el.dataset.offeringKey] = el;
+    });
+
+    var neededKeys = {};
+    for (var f = 0; f < targetFlowers; f++) {
+      var fk = "flower-" + f;
+      neededKeys[fk] = true;
+      if (!existing[fk]) {
+        container.appendChild(createOfferingElement(id, "flower", f, animateNew));
+      }
+    }
+    for (var c = 0; c < targetCandles; c++) {
+      var ck = "candle-" + c;
+      neededKeys[ck] = true;
+      if (!existing[ck]) {
+        container.appendChild(createOfferingElement(id, "candle", c, animateNew));
+      }
+    }
+
+    Object.keys(existing).forEach(function (k) {
+      if (!neededKeys[k]) {
+        existing[k].remove();
+      }
+    });
+  }
+
+  function updatePlotInPlace(plot, t, animateNewOfferings) {
+    var r = t.reactions || {};
+    var candleCount = r.candles || 0;
+    var flowerCount = r.flowers || 0;
+    var auraOpacity = Math.min(0.56, candleCount * 0.11);
+
+    var auraEl = plot.querySelector(".tomb-candle-aura");
+    if (auraEl) auraEl.style.setProperty("--aura", auraOpacity.toFixed(2));
+
+    var offeringsEl = plot.querySelector(".tomb-offerings");
+    if (offeringsEl) {
+      syncOfferingsContainer(offeringsEl, t.id, candleCount, flowerCount, animateNewOfferings);
+    }
+
+    var counts = {
+      candles: candleCount,
+      flowers: flowerCount,
+      cry: r.cry || 0,
+      laugh: r.laugh || 0
+    };
+    plot.querySelectorAll(".react-btn").forEach(function (btn) {
+      var k = btn.dataset.kind;
+      btn.classList.toggle("voted", hasVoted(t.id, k));
+      var countSpan = btn.querySelector("[data-rcount]");
+      if (countSpan) countSpan.textContent = String(counts[k] || 0);
+    });
+  }
+
+  function createPlotElement(t, idx) {
+    var rng = seededRand(hashSeed(t.id + ":plot"));
+    var waveY = (idx % 3 === 1 ? -18 : idx % 3 === 2 ? 14 : 0) + (rng() - 0.5) * 26;
+    var jitterX = (rng() - 0.5) * 14;
+    var tilt = (rng() - 0.5) * 3.8;
+    var scale = 0.94 + rng() * 0.1;
+
+    var plot = document.createElement("article");
+    plot.className = "tomb-plot";
+    plot.dataset.tombId = t.id;
+    plot.style.setProperty("--tx", jitterX.toFixed(1) + "px");
+    plot.style.setProperty("--ty", waveY.toFixed(1) + "px");
+    plot.style.setProperty("--rot", tilt.toFixed(2) + "deg");
+    plot.style.setProperty("--sc", scale.toFixed(3));
+
+    var name = (t.design && t.design.name) || t.author || "Anónimo";
+    var num = "#" + String(t.number || 1).padStart(3, "0");
+    var r = t.reactions || {};
+
+    plot.innerHTML =
+      '<div class="tomb-monument-stage" data-open="' + escapeHtml(t.id) + '">' +
+        '<span class="tomb-num-pill">' + num + "</span>" +
+        '<div class="tomb-candle-aura" style="--aura:0"></div>' +
+        '<div class="tomb-mound"></div>' +
+        '<img class="tomb-stone-img" src="' + escapeHtml(t.imageUrl) + '" alt="' + escapeHtml(name) + '" loading="lazy" />' +
+        '<div class="tomb-offerings" aria-hidden="true"></div>' +
+      "</div>" +
+      '<div class="tomb-plate">' +
+        '<div class="tomb-card-name">' + escapeHtml(name) + "</div>" +
+        '<div class="react-row">' +
+          reactButtonHtml(t.id, "candles", "🕯️", r.candles || 0, "Añadir vela alrededor de la lápida") +
+          reactButtonHtml(t.id, "flowers", "🌹", r.flowers || 0, "Añadir flor alrededor de la lápida") +
+          reactButtonHtml(t.id, "cry", "😭", r.cry || 0, "Llanto") +
+          reactButtonHtml(t.id, "laugh", "😂", r.laugh || 0, "Risas") +
+        "</div>" +
+      "</div>";
+
+    plot.querySelector("[data-open]").addEventListener("click", function () {
+      openDetailModal(t.id);
+    });
+
+    plot.querySelectorAll(".react-btn").forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        toggleReaction(t.id, btn.dataset.kind);
+      });
+    });
+
+    // Initial render without bouncing all existing offerings
+    updatePlotInPlace(plot, t, false);
+    return plot;
+  }
+
+  function renderCemeteryStats() {
+    var list = state.tombstones;
     var totalCandles = 0;
     var totalFlowers = 0;
     var totalCry = 0;
@@ -910,6 +1107,11 @@
       "<span>🌹 " + totalFlowers + " flores</span> · " +
       "<span>😭 " + totalCry + "</span> · " +
       "<span>😂 " + totalLaugh + "</span>";
+  }
+
+  function renderCemetery() {
+    var list = state.tombstones.slice();
+    renderCemeteryStats();
 
     $("cemetery-empty").hidden = list.length > 0;
     $("cemetery-landscape").hidden = list.length === 0;
@@ -929,61 +1131,29 @@
     }
 
     var grid = $("cemetery-grid");
-    grid.innerHTML = "";
+    var existingById = {};
+    Array.prototype.slice.call(grid.children).forEach(function (el) {
+      if (el.dataset && el.dataset.tombId) existingById[el.dataset.tombId] = el;
+    });
 
+    var keepIds = {};
     list.forEach(function (t, idx) {
-      var rng = seededRand(hashSeed(t.id + ":plot"));
-      var waveY = (idx % 3 === 1 ? -18 : idx % 3 === 2 ? 14 : 0) + (rng() - 0.5) * 26;
-      var jitterX = (rng() - 0.5) * 14;
-      var tilt = (rng() - 0.5) * 3.8;
-      var scale = 0.94 + rng() * 0.1;
+      keepIds[t.id] = true;
+      var plot = existingById[t.id];
+      if (plot) {
+        updatePlotInPlace(plot, t, true);
+        // Only reorder DOM if sorting changed position
+        if (grid.children[idx] !== plot) {
+          grid.insertBefore(plot, grid.children[idx] || null);
+        }
+      } else {
+        plot = createPlotElement(t, idx);
+        grid.insertBefore(plot, grid.children[idx] || null);
+      }
+    });
 
-      var plot = document.createElement("article");
-      plot.className = "tomb-plot";
-      plot.style.setProperty("--tx", jitterX.toFixed(1) + "px");
-      plot.style.setProperty("--ty", waveY.toFixed(1) + "px");
-      plot.style.setProperty("--rot", tilt.toFixed(2) + "deg");
-      plot.style.setProperty("--sc", scale.toFixed(3));
-
-      var name = (t.design && t.design.name) || t.author || "Anónimo";
-      var num = "#" + String(t.number || 1).padStart(3, "0");
-      var r = t.reactions || {};
-      var candleCount = r.candles || 0;
-      var flowerCount = r.flowers || 0;
-      var auraOpacity = Math.min(0.56, candleCount * 0.11);
-
-      plot.innerHTML =
-        '<div class="tomb-monument-stage" data-open="' + escapeHtml(t.id) + '">' +
-          '<span class="tomb-num-pill">' + num + "</span>" +
-          '<div class="tomb-candle-aura" style="--aura:' + auraOpacity.toFixed(2) + '"></div>' +
-          '<div class="tomb-mound"></div>' +
-          '<img class="tomb-stone-img" src="' + escapeHtml(t.imageUrl) + '" alt="' + escapeHtml(name) + '" loading="lazy" />' +
-          '<div class="tomb-offerings" aria-hidden="true">' +
-            buildOfferingsHtml(t.id, candleCount, flowerCount) +
-          "</div>" +
-        "</div>" +
-        '<div class="tomb-plate">' +
-          '<div class="tomb-card-name">' + escapeHtml(name) + "</div>" +
-          '<div class="react-row">' +
-            reactButtonHtml(t.id, "candles", "🕯️", candleCount, "Añadir vela alrededor de la lápida") +
-            reactButtonHtml(t.id, "flowers", "🌹", flowerCount, "Añadir flor alrededor de la lápida") +
-            reactButtonHtml(t.id, "cry", "😭", r.cry || 0, "Llanto") +
-            reactButtonHtml(t.id, "laugh", "😂", r.laugh || 0, "Risas") +
-          "</div>" +
-        "</div>";
-
-      plot.querySelector("[data-open]").addEventListener("click", function () {
-        openDetailModal(t.id);
-      });
-
-      plot.querySelectorAll(".react-btn").forEach(function (btn) {
-        btn.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          toggleReaction(t.id, btn.dataset.kind);
-        });
-      });
-
-      grid.appendChild(plot);
+    Object.keys(existingById).forEach(function (id) {
+      if (!keepIds[id]) existingById[id].remove();
     });
   }
 
@@ -991,7 +1161,7 @@
     var activeClass = hasVoted(id, kind) ? " voted" : "";
     return (
       '<button type="button" class="react-btn' + activeClass + '" data-kind="' + kind + '" title="' + title + '">' +
-        "<span>" + icon + "</span><span>" + count + "</span>" +
+        "<span>" + icon + '</span><span data-rcount="1">' + count + "</span>" +
       "</button>"
     );
   }
@@ -1000,6 +1170,18 @@
     var already = hasVoted(id, kind);
     var delta = already ? -1 : 1;
     setVoted(id, kind, !already);
+
+    // Actualización inmediata solo sobre esta lápida (cero rebote en el resto)
+    var localTarget = state.tombstones.find(function (x) { return x.id === id; });
+    if (localTarget) {
+      localTarget.reactions = localTarget.reactions || {};
+      localTarget.reactions[kind] = Math.max(0, Number(localTarget.reactions[kind] || 0) + delta);
+      var plotEl = $("cemetery-grid").querySelector('[data-tomb-id="' + id + '"]');
+      if (plotEl) updatePlotInPlace(plotEl, localTarget, true);
+      renderCemeteryStats();
+      if (state.showPodium) renderPodium();
+      if (state.detailId === id) syncDetailReactions(localTarget, true);
+    }
 
     try {
       var res = await fetch("/api/tombstones/" + encodeURIComponent(id) + "/react", {
@@ -1015,10 +1197,30 @@
             break;
           }
         }
-        renderCemetery();
-        if (state.detailId === id) openDetailModal(id);
+        var updatedPlot = $("cemetery-grid").querySelector('[data-tomb-id="' + id + '"]');
+        if (updatedPlot) updatePlotInPlace(updatedPlot, data.tombstone, true);
+        renderCemeteryStats();
+        if (state.showPodium) renderPodium();
+        if (state.detailId === id) syncDetailReactions(data.tombstone, true);
       }
     } catch (e) {}
+  }
+
+  function syncDetailReactions(t, animateNew) {
+    var r = t.reactions || {};
+    syncOfferingsContainer($("detail-offerings"), t.id, r.candles || 0, r.flowers || 0, animateNew);
+    var counts = {
+      candles: r.candles || 0,
+      flowers: r.flowers || 0,
+      cry: r.cry || 0,
+      laugh: r.laugh || 0
+    };
+    $("detail-reactions").querySelectorAll(".react-btn").forEach(function (btn) {
+      var k = btn.dataset.kind;
+      btn.classList.toggle("voted", hasVoted(t.id, k));
+      var c = btn.querySelector("[data-rcount]");
+      if (c) c.textContent = String(counts[k] || 0);
+    });
   }
 
   function renderPodium() {
@@ -1076,7 +1278,9 @@
     var d = t.design || {};
     var r = t.reactions || {};
     $("detail-img").src = t.imageUrl;
-    $("detail-offerings").innerHTML = buildOfferingsHtml(t.id, r.candles || 0, r.flowers || 0);
+    var detailOff = $("detail-offerings");
+    detailOff.innerHTML = "";
+    syncOfferingsContainer(detailOff, t.id, r.candles || 0, r.flowers || 0, false);
     $("detail-num").textContent = "LÁPIDA #" + String(t.number || 1).padStart(3, "0");
     $("detail-name").textContent = d.name || t.author || "Anónimo";
     $("detail-dates").textContent = d.dates || "";
