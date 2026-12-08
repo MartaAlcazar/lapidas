@@ -892,12 +892,12 @@
     ctx.fillStyle = "rgba(0,0,0,0.42)";
     ctx.fill();
 
-    // Brushed antique silver / porcelain outer frame rim
+    // Antique brass / porcelain outer frame rim
     var rimGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-    rimGrad.addColorStop(0, "#e7ecf2");
-    rimGrad.addColorStop(0.45, "#949da9");
-    rimGrad.addColorStop(0.75, "#cfd6e0");
-    rimGrad.addColorStop(1, "#525964");
+    rimGrad.addColorStop(0, "#e5cf94");
+    rimGrad.addColorStop(0.45, "#9c7c3e");
+    rimGrad.addColorStop(0.75, "#d8bd7c");
+    rimGrad.addColorStop(1, "#5c461c");
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx + 9, ry + 9, 0, 0, Math.PI * 2);
     ctx.fillStyle = rimGrad;
@@ -1228,15 +1228,7 @@
       hPlaqueCause = true;
     }
 
-    // 1) Header
-    if (headerText) {
-      var displayHeader = caseMode === "normal" ? headerText : headerText.toUpperCase();
-      ctx.font = titleWeight + " " + hHeaderSize + "px " + fontCfg.titleFamily;
-      drawSpacedChiseledText(displayHeader, W / 2, cursorY, hHeaderTrack, safeWidth);
-      cursorY += hHeaderSize * 1.48;
-    }
-
-    // 2) Deceased Name (auto-scales with quick S/M/L/XL multiplier)
+    // Pre-calculate deceased name size so header-to-name spacing is always generous across all compositions
     var nameSize = Math.round(hNameBase * nameMult);
     nameSize = Math.max(30, Math.min(92, nameSize));
     ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
@@ -1244,6 +1236,18 @@
       nameSize -= 3;
       ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
     }
+
+    // 1) Header
+    if (headerText) {
+      var displayHeader = caseMode === "normal" ? headerText : headerText.toUpperCase();
+      ctx.font = titleWeight + " " + hHeaderSize + "px " + fontCfg.titleFamily;
+      drawSpacedChiseledText(displayHeader, W / 2, cursorY, hHeaderTrack, safeWidth);
+      var headerGap = Math.round(hHeaderSize * 0.55 + Math.max(46, nameSize * 0.66) + 26);
+      cursorY += headerGap;
+    }
+
+    // 2) Deceased Name (auto-scales with quick S/M/L/XL multiplier)
+    ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
     var nameLines = wrapLines(ctx, displayName, hNameTrack > 0 ? safeWidth * 0.85 : safeWidth, 2);
     for (var nl = 0; nl < nameLines.length; nl++) {
       drawSpacedChiseledText(nameLines[nl], W / 2, cursorY, hNameTrack, safeWidth);

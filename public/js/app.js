@@ -865,7 +865,7 @@
     } finally {
       btns.forEach(function (b) {
         b.disabled = false;
-        b.textContent = "Colocar en el Cementerio";
+        b.textContent = "🪦 Colocar en el Cementerio";
       });
     }
   }
