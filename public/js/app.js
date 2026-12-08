@@ -338,7 +338,7 @@
     requestAnimationFrame(function () {
       renderQueued = false;
       var canvas = $("tombstone-canvas");
-      Engine.renderTombstone(canvas, state.design, state.photoImg, { transparentBg: false });
+      Engine.renderTombstone(canvas, state.design, state.photoImg, { transparentBg: true });
     });
   }
 
@@ -803,10 +803,10 @@
 
     // Local draft download
     $("btn-download-draft").addEventListener("click", function () {
-      var canvas = $("tombstone-canvas");
-      Engine.renderTombstone(canvas, state.design, state.photoImg, { transparentBg: false });
+      var off = document.createElement("canvas");
+      Engine.renderTombstone(off, state.design, state.photoImg, { transparentBg: false, lightBackdrop: true });
       var slug = (state.design.name || "mi-lapida").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      downloadDataUrl(canvas.toDataURL("image/png"), "lapida-" + slug + ".png");
+      downloadDataUrl(off.toDataURL("image/png"), "lapida-" + slug + ".png");
       showToast("Imagen guardada en tu dispositivo");
     });
 
