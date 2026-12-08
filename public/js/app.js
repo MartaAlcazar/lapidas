@@ -36,6 +36,10 @@
       shape: "arch",
       stone: "carrara",
       font: "ibarra",
+      hierarchy: "monumental",
+      nameSize: "md",
+      epitaphSize: "md",
+      caseMode: "auto",
       engraving: "chiseled",
       border: "double",
       ornament: "laurel",
@@ -143,6 +147,12 @@
     document.querySelectorAll(".nav-btn").forEach(function (b) {
       b.classList.toggle("active", b.dataset.view === viewName);
     });
+    if ($("brand-home")) {
+      $("brand-home").classList.toggle("active", viewName === "editor");
+    }
+    if ($("nav-party-sub")) {
+      $("nav-party-sub").textContent = viewName === "editor" ? "Taller de escultura" : "Pulsa aquí para esculpir";
+    }
 
     if (pushUrl !== false && window.history && window.history.replaceState) {
       var targetPath = viewName === "editor" ? "/" : viewName === "cemetery" ? "/cementerio" : "/imprimir";
@@ -153,6 +163,9 @@
 
     if (viewName === "cemetery") {
       renderCemetery();
+      requestAnimationFrame(function () {
+        if (!cemeteryMap.hasUserInteracted) fitCemeteryMap();
+      });
     } else if (viewName === "print") {
       renderHostBar();
       renderPrintQueue();
@@ -259,7 +272,12 @@
       }
 
       if (prevHash !== nextHash) {
-        if (state.view === "cemetery") renderCemetery();
+        if (state.view === "cemetery") {
+          renderCemetery();
+          if (!cemeteryMap.hasUserInteracted) {
+            requestAnimationFrame(fitCemeteryMap);
+          }
+        }
         if (state.view === "print") {
           renderPrintQueue();
           if (!state.previewId && list.length > 0) {
@@ -444,6 +462,74 @@
       ornGrid.appendChild(b);
     });
 
+    // Hierarchy presets (Step 2)
+    var hierGrid = $("hierarchy-grid");
+    hierGrid.innerHTML = "";
+    PRESETS.hierarchies.forEach(function (h) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "hier-card";
+      b.dataset.hierarchy = h.id;
+      b.innerHTML = "<strong>" + h.label + "</strong><span>" + h.desc + "</span>";
+      b.addEventListener("click", function () {
+        state.design.hierarchy = h.id;
+        syncEditorActiveButtons();
+        renderEditorPreview();
+      });
+      hierGrid.appendChild(b);
+    });
+
+    // Quick scale buttons: Name size S/M/L/XL
+    var nameSizeGrp = $("name-size-group");
+    nameSizeGrp.innerHTML = "";
+    PRESETS.nameSizes.forEach(function (ns) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn";
+      b.dataset.namesize = ns.id;
+      b.textContent = ns.label;
+      b.addEventListener("click", function () {
+        state.design.nameSize = ns.id;
+        syncEditorActiveButtons();
+        renderEditorPreview();
+      });
+      nameSizeGrp.appendChild(b);
+    });
+
+    // Quick scale buttons: Epitaph size S/M/L
+    var epSizeGrp = $("epitaph-size-group");
+    epSizeGrp.innerHTML = "";
+    PRESETS.epitaphSizes.forEach(function (es) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn";
+      b.dataset.epsize = es.id;
+      b.textContent = es.label;
+      b.addEventListener("click", function () {
+        state.design.epitaphSize = es.id;
+        syncEditorActiveButtons();
+        renderEditorPreview();
+      });
+      epSizeGrp.appendChild(b);
+    });
+
+    // Quick case buttons: Auto / MAYÚS / Normal
+    var caseGrp = $("case-mode-group");
+    caseGrp.innerHTML = "";
+    PRESETS.caseModes.forEach(function (cm) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn";
+      b.dataset.casemode = cm.id;
+      b.textContent = cm.label;
+      b.addEventListener("click", function () {
+        state.design.caseMode = cm.id;
+        syncEditorActiveButtons();
+        renderEditorPreview();
+      });
+      caseGrp.appendChild(b);
+    });
+
     // Photo filter chips
     var pfRow = $("photo-filter-chips");
     pfRow.innerHTML = "";
@@ -499,6 +585,18 @@
     });
     document.querySelectorAll("[data-font]").forEach(function (el) {
       el.classList.toggle("active", el.dataset.font === d.font);
+    });
+    document.querySelectorAll("[data-hierarchy]").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.hierarchy === d.hierarchy);
+    });
+    document.querySelectorAll("[data-namesize]").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.namesize === d.nameSize);
+    });
+    document.querySelectorAll("[data-epsize]").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.epsize === d.epitaphSize);
+    });
+    document.querySelectorAll("[data-casemode]").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.casemode === d.caseMode);
     });
     document.querySelectorAll("[data-engraving]").forEach(function (el) {
       el.classList.toggle("active", el.dataset.engraving === d.engraving);
@@ -688,15 +786,19 @@
       state.design.shape = randomOf(PRESETS.shapes).id;
       state.design.stone = randomOf(PRESETS.stones).id;
       state.design.font = randomOf(PRESETS.fonts).id;
+      state.design.hierarchy = randomOf(PRESETS.hierarchies).id;
+      state.design.nameSize = randomOf(["sm", "md", "md", "lg"]);
+      state.design.epitaphSize = randomOf(["sm", "md", "lg"]);
+      state.design.caseMode = "auto";
       state.design.ornament = randomOf(PRESETS.ornaments.filter(function (o) { return o.id !== "none"; })).id;
       state.design.border = randomOf(["double", "victorian", "simple"]);
-      state.design.engraving = randomOf(["chiseled", "chiseled", "gold"]);
+      state.design.engraving = randomOf(["chiseled", "chiseled", "chalk"]);
       state.design.moss = Math.floor(Math.random() * 48);
       state.design.cracks = Math.floor(Math.random() * 42);
       syncEditorInputsFromState();
       syncEditorActiveButtons();
       renderEditorPreview();
-      showToast("🎲 Lápida aleatoria esculpida");
+      showToast("Lápida aleatoria generada");
     });
 
     // Local draft download
@@ -705,7 +807,7 @@
       Engine.renderTombstone(canvas, state.design, state.photoImg, { transparentBg: false });
       var slug = (state.design.name || "mi-lapida").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       downloadDataUrl(canvas.toDataURL("image/png"), "lapida-" + slug + ".png");
-      showToast("⬇ Imagen guardada en tu dispositivo");
+      showToast("Imagen guardada en tu dispositivo");
     });
 
     // Publish to server (preview CTA + step 3 final CTA)
@@ -716,7 +818,7 @@
   async function publishTombstone() {
     var name = (state.design.name || "").trim();
     if (!name) {
-      showToast("✍️ Escribe primero un nombre en el Paso 2 para grabar en la piedra");
+      showToast("Escribe primero un nombre en el Paso 2");
       setEditorStep(2, true);
       $("inp-name").focus();
       return;
@@ -725,7 +827,7 @@
     var btns = [$("btn-publish"), $("btn-publish-step3")].filter(Boolean);
     btns.forEach(function (b) {
       b.disabled = true;
-      b.textContent = "⏳ Grabando en piedra...";
+      b.textContent = "Grabando en piedra...";
     });
 
     try {
@@ -759,11 +861,11 @@
       $("btn-after-download").download = "lapida-" + (saved.number || 1) + ".png";
       $("modal-published").hidden = false;
     } catch (err) {
-      showToast("❌ No se pudo guardar la lápida. Revisa tu conexión.");
+      showToast("No se pudo guardar la lápida. Revisa tu conexión.");
     } finally {
       btns.forEach(function (b) {
         b.disabled = false;
-        b.textContent = "🪦 Colocar en el Cementerio";
+        b.textContent = "Colocar en el Cementerio";
       });
     }
   }
@@ -1072,6 +1174,7 @@
       "</div>";
 
     plot.querySelector("[data-open]").addEventListener("click", function () {
+      if (cemeteryMap.didDrag) return;
       openDetailModal(t.id);
     });
 
@@ -1102,11 +1205,225 @@
     });
 
     $("cemetery-stats").innerHTML =
-      "<span>🪦 " + list.length + (list.length === 1 ? " lápida" : " lápidas") + "</span> · " +
-      "<span>🕯️ " + totalCandles + " velas</span> · " +
-      "<span>🌹 " + totalFlowers + " flores</span> · " +
+      "<span>" + list.length + (list.length === 1 ? " lápida" : " lápidas") + "</span> · " +
+      "<span>🕯️ " + totalCandles + "</span> · " +
+      "<span>🌹 " + totalFlowers + "</span> · " +
       "<span>😭 " + totalCry + "</span> · " +
       "<span>😂 " + totalLaugh + "</span>";
+  }
+
+  // ==================== MAPA INTERACTIVO (PAN Y PINCH-ZOOM) ====================
+  var cemeteryMap = {
+    scale: 1,
+    tx: 0,
+    ty: 0,
+    minScale: 0.42,
+    maxScale: 2.6,
+    didDrag: false,
+    hasUserInteracted: false
+  };
+
+  function applyMapTransform(smooth) {
+    var world = $("cemetery-world");
+    if (!world) return;
+    world.style.transition = smooth ? "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+    world.style.transform =
+      "translate3d(" + cemeteryMap.tx.toFixed(1) + "px, " + cemeteryMap.ty.toFixed(1) + "px, 0) scale(" + cemeteryMap.scale.toFixed(3) + ")";
+    if ($("map-zoom-label")) {
+      $("map-zoom-label").textContent = Math.round(cemeteryMap.scale * 100) + "%";
+    }
+  }
+
+  function clampMapPosition() {
+    var vp = $("cemetery-viewport");
+    var world = $("cemetery-world");
+    if (!vp || !world) return;
+    var vw = vp.clientWidth || 360;
+    var vh = vp.clientHeight || 480;
+    var ww = (world.offsetWidth || 1180) * cemeteryMap.scale;
+    var wh = (world.offsetHeight || 540) * cemeteryMap.scale;
+
+    var pad = 90;
+    if (ww <= vw) {
+      cemeteryMap.tx = (vw - ww) / 2;
+    } else {
+      cemeteryMap.tx = Math.min(pad, Math.max(vw - ww - pad, cemeteryMap.tx));
+    }
+    if (wh <= vh) {
+      cemeteryMap.ty = Math.max(0, (vh - wh) / 2);
+    } else {
+      cemeteryMap.ty = Math.min(pad, Math.max(vh - wh - pad, cemeteryMap.ty));
+    }
+  }
+
+  function zoomMapAt(targetScale, focalX, focalY, smooth) {
+    var vp = $("cemetery-viewport");
+    if (!vp) return;
+    var prev = cemeteryMap.scale;
+    var next = Math.max(cemeteryMap.minScale, Math.min(cemeteryMap.maxScale, targetScale));
+    if (focalX === undefined) focalX = vp.clientWidth / 2;
+    if (focalY === undefined) focalY = vp.clientHeight / 2;
+
+    cemeteryMap.tx = focalX - ((focalX - cemeteryMap.tx) * next) / prev;
+    cemeteryMap.ty = focalY - ((focalY - cemeteryMap.ty) * next) / prev;
+    cemeteryMap.scale = next;
+    clampMapPosition();
+    applyMapTransform(smooth);
+  }
+
+  function fitCemeteryMap() {
+    var vp = $("cemetery-viewport");
+    var world = $("cemetery-world");
+    if (!vp || !world || vp.clientWidth === 0) return;
+
+    var vw = vp.clientWidth;
+    var vh = vp.clientHeight;
+    var ww = world.offsetWidth || 1180;
+    var wh = world.offsetHeight || 540;
+
+    // En móvil mostramos una vista panorámica (para recorrer y hacer zoom sobre cada lápida)
+    var ideal = vw < 640 ? Math.max(0.54, Math.min(0.76, (vw / ww) * 1.45)) : Math.min(1, vw / ww);
+    cemeteryMap.scale = Math.max(cemeteryMap.minScale, Math.min(1.05, ideal));
+    cemeteryMap.tx = (vw - ww * cemeteryMap.scale) / 2;
+    cemeteryMap.ty = Math.max(0, (vh - wh * cemeteryMap.scale) / 2);
+    clampMapPosition();
+    applyMapTransform(true);
+  }
+
+  function initCemeteryMap() {
+    var vp = $("cemetery-viewport");
+    if (!vp) return;
+
+    var pointers = new Map();
+    var dragStartX = 0;
+    var dragStartY = 0;
+    var lastX = 0;
+    var lastY = 0;
+    var pinchStartDist = 0;
+    var pinchStartScale = 1;
+    var lastMidX = 0;
+    var lastMidY = 0;
+    var lastTapTime = 0;
+
+    function getPair() {
+      var vals = Array.from(pointers.values());
+      return [vals[0], vals[1]];
+    }
+
+    vp.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button, a, input, select")) return;
+      vp.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      cemeteryMap.didDrag = false;
+      cemeteryMap.hasUserInteracted = true;
+
+      if (pointers.size === 1) {
+        dragStartX = lastX = e.clientX;
+        dragStartY = lastY = e.clientY;
+        vp.classList.add("dragging");
+      } else if (pointers.size === 2) {
+        var pair = getPair();
+        pinchStartDist = Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y) || 1;
+        pinchStartScale = cemeteryMap.scale;
+        lastMidX = (pair[0].x + pair[1].x) / 2;
+        lastMidY = (pair[0].y + pair[1].y) / 2;
+        cemeteryMap.didDrag = true;
+      }
+    });
+
+    vp.addEventListener("pointermove", function (e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 1) {
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 7) {
+          cemeteryMap.didDrag = true;
+        }
+        cemeteryMap.tx += dx;
+        cemeteryMap.ty += dy;
+        clampMapPosition();
+        applyMapTransform(false);
+      } else if (pointers.size === 2) {
+        var pair = getPair();
+        var dist = Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y) || 1;
+        var midX = (pair[0].x + pair[1].x) / 2;
+        var midY = (pair[0].y + pair[1].y) / 2;
+        var rect = vp.getBoundingClientRect();
+
+        cemeteryMap.tx += midX - lastMidX;
+        cemeteryMap.ty += midY - lastMidY;
+        lastMidX = midX;
+        lastMidY = midY;
+
+        var targetScale = pinchStartScale * (dist / pinchStartDist);
+        zoomMapAt(targetScale, midX - rect.left, midY - rect.top, false);
+      }
+    });
+
+    function endPointer(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0) {
+        vp.classList.remove("dragging");
+        // Doble toque rápido para acercar o encuadrar
+        if (!cemeteryMap.didDrag && !e.target.closest("button, [data-open]")) {
+          var now = Date.now();
+          if (now - lastTapTime < 300) {
+            var rect = vp.getBoundingClientRect();
+            if (cemeteryMap.scale < 1.35) {
+              zoomMapAt(1.85, e.clientX - rect.left, e.clientY - rect.top, true);
+            } else {
+              fitCemeteryMap();
+            }
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+          }
+        }
+        setTimeout(function () { cemeteryMap.didDrag = false; }, 60);
+      } else if (pointers.size === 1) {
+        var remaining = Array.from(pointers.values())[0];
+        lastX = remaining.x;
+        lastY = remaining.y;
+      }
+    }
+
+    vp.addEventListener("pointerup", endPointer);
+    vp.addEventListener("pointercancel", endPointer);
+
+    // Zoom con rueda / trackpad
+    vp.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      cemeteryMap.hasUserInteracted = true;
+      var rect = vp.getBoundingClientRect();
+      var factor = e.deltaY < 0 ? 1.14 : 0.88;
+      zoomMapAt(cemeteryMap.scale * factor, e.clientX - rect.left, e.clientY - rect.top, false);
+    }, { passive: false });
+
+    // Botones flotantes +, − y Encuadrar
+    $("btn-map-zoom-in").addEventListener("click", function () {
+      cemeteryMap.hasUserInteracted = true;
+      zoomMapAt(cemeteryMap.scale * 1.28, undefined, undefined, true);
+    });
+    $("btn-map-zoom-out").addEventListener("click", function () {
+      cemeteryMap.hasUserInteracted = true;
+      zoomMapAt(cemeteryMap.scale / 1.28, undefined, undefined, true);
+    });
+    $("btn-map-reset").addEventListener("click", function () {
+      cemeteryMap.hasUserInteracted = false;
+      fitCemeteryMap();
+    });
+
+    window.addEventListener("resize", function () {
+      if (state.view === "cemetery") {
+        clampMapPosition();
+        applyMapTransform(false);
+      }
+    });
   }
 
   function renderCemetery() {
@@ -1801,6 +2118,7 @@
     buildEditorControls();
     bindEditorEvents();
     bindGlobalAndPanelEvents();
+    initCemeteryMap();
     initRouteFromPath();
     renderEditorPreview();
 

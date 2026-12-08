@@ -166,11 +166,38 @@ window.LAPIDAS_PRESETS = {
     }
   ],
 
+  hierarchies: [
+    { id: "monumental", label: "Monumental", desc: "Equilibrio clásico" },
+    { id: "epitaph", label: "Epitafio rey", desc: "Frase grande, nombre firma" },
+    { id: "theatrical", label: "Teatral", desc: "Cabecera grande y fechas finas" },
+    { id: "minimal", label: "Minimal", desc: "Aireado y espaciado" },
+    { id: "plaque", label: "Cartela", desc: "Causa grabada en placa" }
+  ],
+
+  nameSizes: [
+    { id: "sm", label: "S", mult: 0.78 },
+    { id: "md", label: "M", mult: 1.0 },
+    { id: "lg", label: "L", mult: 1.2 },
+    { id: "xl", label: "XL", mult: 1.38 }
+  ],
+
+  epitaphSizes: [
+    { id: "sm", label: "S", mult: 0.84 },
+    { id: "md", label: "M", mult: 1.0 },
+    { id: "lg", label: "L", mult: 1.24 }
+  ],
+
+  caseModes: [
+    { id: "auto", label: "Auto" },
+    { id: "upper", label: "MAYÚS" },
+    { id: "normal", label: "Normal" }
+  ],
+
   engravings: [
     { id: "chiseled", label: "Cincelado Natural" },
-    { id: "gold", label: "Oro Antiguo" },
+    { id: "chalk", label: "Plata / Marfil" },
     { id: "ink", label: "Grabado Oscuro" },
-    { id: "chalk", label: "Plata / Marfil" }
+    { id: "gold", label: "Oro Antiguo" }
   ],
 
   borders: [

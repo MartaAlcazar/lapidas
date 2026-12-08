@@ -892,12 +892,12 @@
     ctx.fillStyle = "rgba(0,0,0,0.42)";
     ctx.fill();
 
-    // Antique brass / porcelain outer frame rim
+    // Brushed antique silver / porcelain outer frame rim
     var rimGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-    rimGrad.addColorStop(0, "#e5cf94");
-    rimGrad.addColorStop(0.45, "#9c7c3e");
-    rimGrad.addColorStop(0.75, "#d8bd7c");
-    rimGrad.addColorStop(1, "#5c461c");
+    rimGrad.addColorStop(0, "#e7ecf2");
+    rimGrad.addColorStop(0.45, "#949da9");
+    rimGrad.addColorStop(0.75, "#cfd6e0");
+    rimGrad.addColorStop(1, "#525964");
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx + 9, ry + 9, 0, 0, Math.PI * 2);
     ctx.fillStyle = rimGrad;
@@ -1118,68 +1118,210 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Header (e.g. R.I.P. / AQUÍ YACE)
-    var titleWeight = fontCfg.titleWeight || "700";
-    var headerText = (design.header || "").trim();
-    if (headerText) {
-      ctx.font = titleWeight + " 34px " + fontCfg.titleFamily;
-      drawChiseledText(ctx, headerText.toUpperCase(), W / 2, cursorY, eng, safeWidth);
-      cursorY += 54;
+    // Helper: texto cincelado con interletrado (tracking)
+    function drawSpacedChiseledText(text, cx, cy, tracking, maxW) {
+      if (!text) return;
+      if (!tracking || tracking <= 0) {
+        drawChiseledText(ctx, text, cx, cy, eng, maxW);
+        return;
+      }
+      var chars = Array.from(String(text));
+      var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+      var totalW = widths.reduce(function (a, b) { return a + b; }, 0) + tracking * Math.max(0, chars.length - 1);
+      var scaleX = maxW && totalW > maxW ? maxW / totalW : 1;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scaleX, 1);
+      var x = -totalW / 2;
+      for (var i = 0; i < chars.length; i++) {
+        var cw = widths[i];
+        drawChiseledText(ctx, chars[i], x + cw / 2, 0, eng);
+        x += cw + tracking;
+      }
+      ctx.restore();
     }
 
-    // Deceased Name (auto-scales & supports 2 lines for long names)
+    // Helper: cartela/placa grabada en piedra para el modo "plaque"
+    function drawCarvedPlaque(cx, topY, pw, ph) {
+      var x = cx - pw / 2;
+      ctx.save();
+      ctx.fillStyle = stoneCfg.isDark ? "rgba(0,0,0,0.22)" : "rgba(40,35,28,0.06)";
+      ctx.fillRect(x, topY, pw, ph);
+      // Outer highlight bevel
+      ctx.strokeStyle = eng.highlight;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 1.5, topY + 1.5, pw, ph);
+      // Main carved groove
+      ctx.strokeStyle = eng.stroke;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(x, topY, pw, ph);
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(x + 7, topY + 7, pw - 14, ph - 14);
+      ctx.restore();
+    }
+
+    // Hierarchy & quick size multipliers
+    var hierarchy = design.hierarchy || "monumental";
+    var nameSizeMap = { sm: 0.78, md: 1.0, lg: 1.2, xl: 1.38 };
+    var epSizeMap = { sm: 0.84, md: 1.0, lg: 1.24 };
+    var nameMult = nameSizeMap[design.nameSize || "md"] || 1.0;
+    var epMult = epSizeMap[design.epitaphSize || "md"] || 1.0;
+    var caseMode = design.caseMode || "auto";
+
+    var titleWeight = fontCfg.titleWeight || "700";
+    var headerText = (design.header || "").trim();
     var rawName = (design.name || "Tu Nombre").trim();
-    var displayName = fontCfg.uppercaseTitle ? rawName.toUpperCase() : rawName;
-    var nameSize = 64;
+    var displayName =
+      caseMode === "upper" ? rawName.toUpperCase() :
+      caseMode === "normal" ? rawName :
+      (fontCfg.uppercaseTitle ? rawName.toUpperCase() : rawName);
+    var datesText = (design.dates || "").trim();
+    var epitaph = (design.epitaph || "").trim();
+    var causeText = (design.cause || "").trim();
+
+    // Presets de jerarquía tipográfica
+    var hHeaderSize = 34;
+    var hHeaderTrack = 2;
+    var hNameBase = 64;
+    var hNameTrack = 0;
+    var hDateSize = 36;
+    var hEpBase = epitaph.length > 105 ? 30 : epitaph.length > 65 ? 34 : 38;
+    var hEpMaxLines = 5;
+    var hUseDateRules = false;
+    var hShowDivider = true;
+    var hPlaqueCause = false;
+
+    if (hierarchy === "epitaph") {
+      // Epitafio protagonista: frase gigante en el centro, nombre y fechas discretos como firma
+      hHeaderSize = 24;
+      hHeaderTrack = 4;
+      hNameBase = 44;
+      hDateSize = 28;
+      hEpBase = epitaph.length > 110 ? 40 : epitaph.length > 65 ? 48 : 56;
+      hEpMaxLines = 5;
+    } else if (hierarchy === "theatrical") {
+      // Cabecera teatral: R.I.P. / AQUÍ YACE grande arriba, fechas enmarcadas entre filetes
+      hHeaderSize = 56;
+      hHeaderTrack = 5;
+      hNameBase = 56;
+      hDateSize = 34;
+      hEpBase = epitaph.length > 105 ? 28 : epitaph.length > 65 ? 32 : 36;
+      hUseDateRules = true;
+      hShowDivider = false;
+    } else if (hierarchy === "minimal") {
+      // Minimal con mucho aire e interletrado amplio
+      hHeaderSize = 22;
+      hHeaderTrack = 9;
+      hNameBase = 48;
+      hNameTrack = 6;
+      hDateSize = 30;
+      hEpBase = epitaph.length > 105 ? 27 : epitaph.length > 65 ? 30 : 33;
+      cursorY += 26;
+    } else if (hierarchy === "plaque") {
+      // Cartela: causa grabada en placa destacada al pie
+      hHeaderSize = 30;
+      hHeaderTrack = 3;
+      hNameBase = 58;
+      hDateSize = 34;
+      hEpBase = epitaph.length > 105 ? 28 : epitaph.length > 65 ? 32 : 35;
+      hPlaqueCause = true;
+    }
+
+    // 1) Header
+    if (headerText) {
+      var displayHeader = caseMode === "normal" ? headerText : headerText.toUpperCase();
+      ctx.font = titleWeight + " " + hHeaderSize + "px " + fontCfg.titleFamily;
+      drawSpacedChiseledText(displayHeader, W / 2, cursorY, hHeaderTrack, safeWidth);
+      cursorY += hHeaderSize * 1.48;
+    }
+
+    // 2) Deceased Name (auto-scales with quick S/M/L/XL multiplier)
+    var nameSize = Math.round(hNameBase * nameMult);
+    nameSize = Math.max(30, Math.min(92, nameSize));
     ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
-    while (nameSize > 36 && ctx.measureText(displayName).width > safeWidth * 1.45) {
+    while (nameSize > 32 && ctx.measureText(displayName).width > safeWidth * 1.55) {
       nameSize -= 3;
       ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
     }
-    var nameLines = wrapLines(ctx, displayName, safeWidth, 2);
+    var nameLines = wrapLines(ctx, displayName, hNameTrack > 0 ? safeWidth * 0.85 : safeWidth, 2);
     for (var nl = 0; nl < nameLines.length; nl++) {
-      drawChiseledText(ctx, nameLines[nl], W / 2, cursorY, eng, safeWidth);
-      cursorY += nameSize * 1.12;
+      drawSpacedChiseledText(nameLines[nl], W / 2, cursorY, hNameTrack, safeWidth);
+      cursorY += nameSize * (hierarchy === "minimal" ? 1.24 : 1.12);
     }
 
-    // Dates
-    var datesText = (design.dates || "").trim();
+    // 3) Dates (with optional fine flanking rules in theatrical mode)
     if (datesText) {
-      cursorY += 8;
-      ctx.font = "600 36px " + fontCfg.bodyFamily;
-      drawChiseledText(ctx, datesText, W / 2, cursorY, eng, safeWidth);
-      cursorY += 46;
+      cursorY += hierarchy === "minimal" ? 14 : 8;
+      ctx.font = "600 " + hDateSize + "px " + fontCfg.bodyFamily;
+      if (hUseDateRules) {
+        var dW = Math.min(safeWidth - 110, ctx.measureText(datesText).width);
+        var ruleHalf = Math.min(220, safeWidth * 0.44);
+        var gap = dW / 2 + 18;
+        if (ruleHalf > gap + 12) {
+          ctx.save();
+          ctx.strokeStyle = eng.stroke;
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - ruleHalf, cursorY);
+          ctx.lineTo(W / 2 - gap, cursorY);
+          ctx.moveTo(W / 2 + gap, cursorY);
+          ctx.lineTo(W / 2 + ruleHalf, cursorY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      drawSpacedChiseledText(datesText, W / 2, cursorY, hierarchy === "minimal" ? 4 : 0, safeWidth);
+      cursorY += hDateSize + 14;
     }
 
-    // Divider
-    drawDivider(ctx, W / 2, cursorY, Math.min(185, safeWidth * 0.34), eng);
-    cursorY += 48;
+    // 4) Divider
+    if (hShowDivider) {
+      drawDivider(ctx, W / 2, cursorY, Math.min(185, safeWidth * 0.34), eng);
+      cursorY += hierarchy === "minimal" ? 56 : 46;
+    } else {
+      cursorY += 24;
+    }
 
-    // Epitaph (multi-line carved serif or playful comic)
-    var epitaph = (design.epitaph || "").trim();
+    // 5) Epitaph (scaled with S/M/L multiplier)
     if (epitaph) {
-      var epSize = epitaph.length > 105 ? 30 : epitaph.length > 65 ? 34 : 38;
+      var epSize = Math.round(hEpBase * epMult);
+      epSize = Math.max(24, Math.min(68, epSize));
       var epStyle = fontCfg.italicBody === false ? "700 " : "italic 600 ";
       ctx.font = epStyle + epSize + "px " + fontCfg.bodyFamily;
       var epMaxW = shape === "heart" ? safeWidth - 40 : safeWidth - 10;
-      var epLines = wrapLines(ctx, epitaph, epMaxW, 5);
-      var lineH = epSize * 1.28;
+      var epLines = wrapLines(ctx, epitaph, epMaxW, hEpMaxLines);
+      var lineH = epSize * 1.26;
       for (var el = 0; el < epLines.length; el++) {
         drawChiseledText(ctx, epLines[el], W / 2, cursorY, eng, epMaxW);
         cursorY += lineH;
       }
     }
 
-    // Cause of death plaque near bottom
-    var causeText = (design.cause || "").trim();
+    // 6) Cause of death (plain or inside carved cartouche plaque)
     if (causeText) {
-      var causeY = Math.max(cursorY + 24, shape === "heart" ? 865 : 935);
-      if (causeY > 975) causeY = 975;
-      var causeMaxW = shape === "heart" ? 310 : safeWidth - 40;
-      ctx.font = "600 24px " + fontCfg.bodyFamily;
+      var causeMaxW = hPlaqueCause ? Math.min(440, safeWidth - 52) : (shape === "heart" ? 310 : safeWidth - 40);
+      var causeFontSize = hPlaqueCause ? 26 : 24;
+      ctx.font = "600 " + causeFontSize + "px " + fontCfg.bodyFamily;
       var cLines = wrapLines(ctx, causeText, causeMaxW, 2);
-      for (var cl = 0; cl < cLines.length; cl++) {
-        drawChiseledText(ctx, cLines[cl], W / 2, causeY + cl * 30, eng, causeMaxW);
+
+      if (hPlaqueCause) {
+        var plaqueH = cLines.length === 2 ? 98 : 68;
+        var plaqueW = Math.min(safeWidth - 14, causeMaxW + 52);
+        var plaqueTop = Math.max(cursorY + 20, 912);
+        if (plaqueTop + plaqueH > 1025) plaqueTop = 1025 - plaqueH;
+        drawCarvedPlaque(W / 2, plaqueTop, plaqueW, plaqueH);
+        var textStartY = plaqueTop + plaqueH / 2 - ((cLines.length - 1) * 16);
+        for (var pcl = 0; pcl < cLines.length; pcl++) {
+          drawChiseledText(ctx, cLines[pcl], W / 2, textStartY + pcl * 32, eng, causeMaxW);
+        }
+      } else {
+        var causeY = Math.max(cursorY + 24, shape === "heart" ? 865 : 935);
+        if (causeY > 975) causeY = 975;
+        for (var cl = 0; cl < cLines.length; cl++) {
+          drawChiseledText(ctx, cLines[cl], W / 2, causeY + cl * 30, eng, causeMaxW);
+        }
       }
     }
 
