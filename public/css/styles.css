@@ -2051,7 +2051,7 @@ body.projector-active .cemetery-landscape {
   top: 68px;
   right: 14px;
   z-index: 65;
-  width: 132px;
+  width: 172px;
   background: var(--paper-pure);
   border: 1.5px solid var(--ink);
   box-shadow: 4px 4px 0 rgba(18, 19, 21, 0.22);
@@ -2130,7 +2130,7 @@ body.projector-active .cemetery-landscape {
   .mini-preview-dock {
     top: 60px;
     right: 10px;
-    width: 112px;
+    width: 148px;
   }
 }
 
