@@ -2048,8 +2048,8 @@ body.projector-active .cemetery-landscape {
 
 .mini-preview-dock {
   position: fixed;
+  top: 68px;
   right: 14px;
-  bottom: 14px;
   z-index: 65;
   width: 132px;
   background: var(--paper-pure);
@@ -2128,8 +2128,8 @@ body.projector-active .cemetery-landscape {
 
 @media (max-width: 640px) {
   .mini-preview-dock {
+    top: 60px;
     right: 10px;
-    bottom: 10px;
     width: 112px;
   }
 }
