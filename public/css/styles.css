@@ -371,23 +371,11 @@ input[type="range"] {
 .preview-stage {
   background: linear-gradient(180deg, #e5e3dc 0%, #dcdad2 100%);
   border: 1px solid var(--ink);
-  padding: 20px 18px 14px;
+  padding: 18px 18px 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-}
-
-/* Finas marcas de registro editorial en las esquinas */
-.preview-stage::before {
-  content: "LÁMINA · 1:1";
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--ink-muted);
 }
 
 #tombstone-canvas {
@@ -926,30 +914,59 @@ input[type="range"] {
 
 /* ==================== VISTA 2: CEMENTERIO (VENTANA NOCTURNA SOBRE PAPEL) ==================== */
 
+/* ==================== VISTA 2: CEMENTERIO A PANTALLA COMPLETA ==================== */
+
+.view-cemetery-full {
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.cemetery-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  padding: 16px 22px 24px;
+  background: linear-gradient(180deg, rgba(12, 14, 20, 0.88) 0%, rgba(12, 14, 20, 0.48) 72%, rgba(12, 14, 20, 0) 100%);
+  pointer-events: none;
+}
+
+.cemetery-hud .cemetery-toolbar,
+.cemetery-hud .projector-banner,
+.cemetery-hud .podium-panel {
+  pointer-events: auto;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .cemetery-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 22px 0 16px;
-  margin-bottom: 18px;
-  border-bottom: 1.5px solid var(--ink);
+  gap: 12px;
+  padding: 0;
+  margin-bottom: 0;
+  border-bottom: none;
 }
 
 .cemetery-intro h1 {
-  margin: 0 0 4px;
-  font-size: 30px;
+  margin: 0 0 3px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+  letter-spacing: -0.025em;
+  color: #f3f5f8;
   line-height: 1.05;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
 }
 
 .cemetery-stats {
   font-size: 13px;
   font-weight: 500;
-  color: var(--ink-soft);
+  color: #b8c0cc;
 }
 
 .cemetery-actions {
@@ -961,20 +978,41 @@ input[type="range"] {
 
 .cemetery-actions .select-dark {
   width: auto;
-  padding: 8px 11px;
-  border-color: var(--ink);
+  padding: 7px 10px;
+  background: rgba(16, 18, 24, 0.85);
+  color: #f1f4f8;
+  border: 1px solid rgba(220, 226, 235, 0.32);
+}
+
+.cemetery-actions .btn-secondary {
+  background: rgba(16, 18, 24, 0.85);
+  border-color: rgba(220, 226, 235, 0.32);
+  color: #f1f4f8;
+  padding: 7px 13px;
+}
+
+.cemetery-actions .btn-secondary:hover {
+  background: rgba(241, 244, 248, 0.14);
+}
+
+.cemetery-actions .btn-gold {
+  background: #eceff3;
+  border-color: #eceff3;
+  color: #121315;
+  padding: 7px 13px;
 }
 
 .podium-panel {
-  background: var(--paper-pure);
+  background: rgba(246, 245, 241, 0.96);
+  color: var(--ink);
   border: 1.5px solid var(--ink);
-  padding: 16px;
-  margin-bottom: 18px;
+  padding: 14px 16px;
+  margin-top: 12px;
 }
 
 .podium-panel h2 {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1024,15 +1062,25 @@ input[type="range"] {
   color: var(--ink-soft);
 }
 
-/* Paisaje nocturno enmarcado como lámina arquitectónica */
+.cemetery-empty-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 22;
+  width: min(440px, 88vw);
+}
+
+/* Fondo nocturno real a sangre completa (cero márgenes ni bordes) */
 .cemetery-landscape {
   position: relative;
-  border: 1.5px solid var(--ink);
+  border: none;
   overflow: hidden;
-  height: clamp(500px, 72vh, 780px);
-  background:
-    radial-gradient(circle at 78% 12%, rgba(226, 232, 240, 0.11) 0%, rgba(30, 35, 44, 0.22) 28%, rgba(12, 13, 16, 0) 60%),
-    linear-gradient(180deg, #12141a 0%, #161921 38%, #0e1015 74%, #0a0b0e 100%);
+  width: 100%;
+  height: calc(100vh - 58px);
+  height: calc(100dvh - 58px);
+  min-height: 500px;
+  background: linear-gradient(180deg, #12151d 0%, #161a24 22%, #0e1016 55%, #0a0b0e 100%);
   user-select: none;
   -webkit-user-select: none;
   color: #eceff3;
@@ -1483,12 +1531,13 @@ body.projector-active .cemetery-toolbar {
 
 body.projector-active .view {
   max-width: 100%;
-  padding: 18px 24px;
+  padding: 0;
 }
 
 body.projector-active .cemetery-landscape {
-  height: calc(100vh - 180px);
-  border-color: rgba(220, 226, 235, 0.25);
+  height: 100vh;
+  height: 100dvh;
+  border: none;
 }
 
 .projector-banner {
@@ -2260,13 +2309,18 @@ body.projector-active .cemetery-landscape {
     grid-template-columns: repeat(3, 1fr);
   }
 
+  .cemetery-hud {
+    padding: 12px 12px 18px;
+  }
+
   .cemetery-intro h1 {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .cemetery-landscape {
-    height: 68vh;
-    min-height: 430px;
+    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
+    min-height: 440px;
   }
 
   .map-hint {

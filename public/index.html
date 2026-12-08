@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>El Cementerio de la Fiesta — Taller de Lápidas</title>
+  <title>El cementerio — Crea tu propia lápida</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amarante&family=Cinzel:wght@500;600;700&family=Comic+Neue:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=IM+Fell+English:ital@0;1&family=Ibarra+Real+Nova:ital,wght@0,600;0,700;1,600;1,700&family=Inter+Tight:wght@400;500;600;700&family=Manufacturing+Consent&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Sancreek&display=swap" rel="stylesheet" />
@@ -22,8 +22,8 @@
           </svg>
         </span>
         <span class="brand-text">
-          <span class="brand-title" id="nav-party-title">El Cementerio de la Fiesta</span>
-          <span class="brand-sub" id="nav-party-sub">Pulsa aquí para esculpir</span>
+          <span class="brand-title" id="nav-party-title">El cementerio</span>
+          <span class="brand-sub" id="nav-party-sub">Crea tu propia lápida</span>
         </span>
       </button>
 
@@ -32,10 +32,6 @@
           <button class="nav-btn" data-view="cemetery" type="button">
             <span>Cementerio</span>
             <span class="nav-badge" id="badge-count">0</span>
-          </button>
-          <button class="nav-btn" data-view="print" type="button">
-            <span>Imprimir</span>
-            <span class="nav-badge badge-pending" id="badge-pending" hidden>0</span>
           </button>
         </nav>
 
@@ -300,249 +296,127 @@
   </main>
 
   <!-- ================================================================= -->
-  <!-- VISTA 2: EL CEMENTERIO (PAISAJE EXPLORABLE CON ZOOM TIPO MAPA)    -->
+  <!-- VISTA 2: EL CEMENTERIO (FONDO COMPLETO CON ZOOM TIPO MAPA)        -->
   <!-- ================================================================= -->
-  <main class="view no-print" id="view-cemetery">
-    <div class="cemetery-shell">
-      <div class="cemetery-toolbar">
-        <div class="cemetery-intro">
-          <h1 id="cemetery-title">El Cementerio de la Fiesta</h1>
-          <div class="cemetery-stats" id="cemetery-stats">
-            <span>0 lápidas</span> · <span>🕯️ 0</span> · <span>🌹 0</span>
+  <main class="view view-cemetery-full no-print" id="view-cemetery">
+    <section class="cemetery-landscape" id="cemetery-landscape">
+      <!-- Barra superior integrada sobre el cielo nocturno -->
+      <div class="cemetery-hud">
+        <div class="cemetery-toolbar">
+          <div class="cemetery-intro">
+            <h1 id="cemetery-title">El cementerio</h1>
+            <div class="cemetery-stats" id="cemetery-stats">
+              <span>0 lápidas</span> · <span>🕯️ 0</span> · <span>🌹 0</span>
+            </div>
+          </div>
+
+          <div class="cemetery-actions">
+            <select id="cemetery-sort" class="select-dark" aria-label="Ordenar lápidas">
+              <option value="newest">Más recientes</option>
+              <option value="candles">Más velas</option>
+              <option value="flowers">Más flores</option>
+              <option value="laugh">Más risas</option>
+              <option value="cry">Más llantos</option>
+            </select>
+            <button class="btn btn-secondary" id="btn-toggle-podium" type="button">Premios</button>
+            <button class="btn btn-gold" id="btn-projector-mode" type="button">Proyector</button>
           </div>
         </div>
 
-        <div class="cemetery-actions">
-          <select id="cemetery-sort" class="select-dark" aria-label="Ordenar lápidas">
-            <option value="newest">Más recientes</option>
-            <option value="candles">Más velas</option>
-            <option value="flowers">Más flores</option>
-            <option value="laugh">Más risas</option>
-            <option value="cry">Más llantos</option>
-          </select>
-          <button class="btn btn-secondary" id="btn-toggle-podium" type="button">Premios</button>
-          <button class="btn btn-gold" id="btn-projector-mode" type="button">Proyector</button>
-        </div>
-      </div>
-
-      <!-- Barra especial visible solo en Modo Proyector -->
-      <div class="projector-banner" id="projector-banner" hidden>
-        <div class="projector-qr-card">
-          <canvas id="projector-qr-canvas"></canvas>
-          <div>
-            <div class="proj-kicker">ÚNETE DESDE TU MÓVIL</div>
-            <div class="proj-headline">Escanea y diseña tu propia lápida</div>
-            <div class="proj-url" id="projector-url">http://...</div>
+        <!-- Barra especial visible solo en Modo Proyector -->
+        <div class="projector-banner" id="projector-banner" hidden>
+          <div class="projector-qr-card">
+            <canvas id="projector-qr-canvas"></canvas>
+            <div>
+              <div class="proj-kicker">ÚNETE DESDE TU MÓVIL</div>
+              <div class="proj-headline">Escanea y crea tu propia lápida</div>
+              <div class="proj-url" id="projector-url">http://...</div>
+            </div>
           </div>
+          <button class="btn btn-secondary" id="btn-exit-projector" type="button">Salir de Proyector</button>
         </div>
-        <button class="btn btn-secondary" id="btn-exit-projector" type="button">Salir de Proyector</button>
+
+        <!-- Podio de premios en directo -->
+        <section class="podium-panel" id="podium-panel" hidden>
+          <h2>Premios del Más Allá</h2>
+          <div class="podium-grid" id="podium-grid"></div>
+        </section>
       </div>
 
-      <!-- Podio de premios en directo -->
-      <section class="podium-panel" id="podium-panel" hidden>
-        <h2>Premios del Más Allá</h2>
-        <div class="podium-grid" id="podium-grid"></div>
-      </section>
-
-      <!-- Estado vacío -->
-      <div class="empty-state" id="cemetery-empty" hidden>
+      <!-- Estado vacío centrado sobre el cielo nocturno -->
+      <div class="empty-state cemetery-empty-overlay" id="cemetery-empty" hidden>
         <h3>El cementerio espera a sus primeros moradores</h3>
         <p>Pulsa la lápida arriba a la izquierda para diseñar la primera, o comparte el QR con los invitados.</p>
-        <button class="btn btn-gold" id="btn-empty-create" type="button">Esculpir la primera lápida</button>
+        <button class="btn btn-gold" id="btn-empty-create" type="button">🪦 Crear la primera lápida</button>
       </div>
 
-      <!-- Paisaje abstracto orgánico con zoom y desplazamiento tipo mapa -->
-      <section class="cemetery-landscape" id="cemetery-landscape">
-        <div class="cemetery-viewport" id="cemetery-viewport">
-          <div class="cemetery-world" id="cemetery-world">
-            <div class="landscape-backdrop" aria-hidden="true">
-              <div class="landscape-stars"></div>
-              <div class="landscape-moon"></div>
-              <svg class="landscape-hills" viewBox="0 0 2400 1400" preserveAspectRatio="xMidYMin slice">
-                <defs>
-                  <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#222630" stop-opacity="0.72" />
-                    <stop offset="55%" stop-color="#14171f" stop-opacity="0.92" />
-                    <stop offset="100%" stop-color="#0b0c10" stop-opacity="1" />
-                  </linearGradient>
-                  <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#1a1e26" stop-opacity="0.86" />
-                    <stop offset="65%" stop-color="#0f1117" stop-opacity="0.98" />
-                    <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
-                  </linearGradient>
-                  <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#14171d" stop-opacity="0.92" />
-                    <stop offset="50%" stop-color="#0d0f14" stop-opacity="0.98" />
-                    <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
-                  </linearGradient>
-                  <linearGradient id="hillDeep" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#12151b" stop-opacity="0.65" />
-                    <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
-                  </linearGradient>
-                </defs>
-                <!-- Siluetas abstractas de cipreses repartidos por el horizonte amplio -->
-                <path d="M180,295 C170,228 178,170 190,132 C202,170 210,228 200,295 Z" fill="#181c24" opacity="0.78" />
-                <path d="M226,305 C219,250 225,208 234,180 C243,208 249,250 242,305 Z" fill="#181c24" opacity="0.6" />
-                <path d="M780,255 C773,205 778,166 787,138 C796,166 801,205 794,255 Z" fill="#1a1e28" opacity="0.54" />
-                <path d="M1480,248 C1472,190 1478,148 1488,116 C1498,148 1504,190 1496,248 Z" fill="#181c24" opacity="0.58" />
-                <path d="M1522,262 C1516,218 1521,185 1529,162 C1537,185 1542,218 1536,262 Z" fill="#181c24" opacity="0.46" />
-                <path d="M2140,285 C2130,218 2138,162 2150,124 C2162,162 2170,218 2160,285 Z" fill="#181c24" opacity="0.74" />
-                <path d="M2190,298 C2183,245 2189,206 2198,178 C2207,206 2213,245 2206,298 Z" fill="#181c24" opacity="0.56" />
-                <!-- Colinas continuas hasta el fondo completo del valle -->
-                <path d="M0,310 Q380,195 820,270 T1680,240 T2400,285 L2400,1400 L0,1400 Z" fill="url(#hillFar)" />
-                <path d="M0,415 Q480,320 1020,390 T1920,350 T2400,405 L2400,1400 L0,1400 Z" fill="url(#hillMid)" />
-                <path d="M0,640 Q560,540 1200,625 T2400,590 L2400,1400 L0,1400 Z" fill="url(#hillNear)" />
-                <path d="M0,980 Q620,890 1320,970 T2400,930 L2400,1400 L0,1400 Z" fill="url(#hillDeep)" />
-              </svg>
-              <div class="landscape-mist"></div>
-            </div>
-
-            <!-- Disposición orgánica de lápidas sobre el paisaje -->
-            <div class="cemetery-grid" id="cemetery-grid"></div>
+      <!-- Viewport interactivo a pantalla completa -->
+      <div class="cemetery-viewport" id="cemetery-viewport">
+        <div class="cemetery-world" id="cemetery-world">
+          <div class="landscape-backdrop" aria-hidden="true">
+            <div class="landscape-stars"></div>
+            <div class="landscape-moon"></div>
+            <svg class="landscape-hills" viewBox="0 0 2400 1400" preserveAspectRatio="xMidYMin slice">
+              <defs>
+                <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#222630" stop-opacity="0.72" />
+                  <stop offset="55%" stop-color="#14171f" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#0b0c10" stop-opacity="1" />
+                </linearGradient>
+                <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1a1e26" stop-opacity="0.86" />
+                  <stop offset="65%" stop-color="#0f1117" stop-opacity="0.98" />
+                  <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
+                </linearGradient>
+                <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#14171d" stop-opacity="0.92" />
+                  <stop offset="50%" stop-color="#0d0f14" stop-opacity="0.98" />
+                  <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
+                </linearGradient>
+                <linearGradient id="hillDeep" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#12151b" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
+                </linearGradient>
+              </defs>
+              <!-- Siluetas abstractas de cipreses repartidos por el horizonte amplio -->
+              <path d="M180,295 C170,228 178,170 190,132 C202,170 210,228 200,295 Z" fill="#181c24" opacity="0.78" />
+              <path d="M226,305 C219,250 225,208 234,180 C243,208 249,250 242,305 Z" fill="#181c24" opacity="0.6" />
+              <path d="M780,255 C773,205 778,166 787,138 C796,166 801,205 794,255 Z" fill="#1a1e28" opacity="0.54" />
+              <path d="M1480,248 C1472,190 1478,148 1488,116 C1498,148 1504,190 1496,248 Z" fill="#181c24" opacity="0.58" />
+              <path d="M1522,262 C1516,218 1521,185 1529,162 C1537,185 1542,218 1536,262 Z" fill="#181c24" opacity="0.46" />
+              <path d="M2140,285 C2130,218 2138,162 2150,124 C2162,162 2170,218 2160,285 Z" fill="#181c24" opacity="0.74" />
+              <path d="M2190,298 C2183,245 2189,206 2198,178 C2207,206 2213,245 2206,298 Z" fill="#181c24" opacity="0.56" />
+              <!-- Colinas continuas hasta el fondo completo del valle -->
+              <path d="M0,310 Q380,195 820,270 T1680,240 T2400,285 L2400,1400 L0,1400 Z" fill="url(#hillFar)" />
+              <path d="M0,415 Q480,320 1020,390 T1920,350 T2400,405 L2400,1400 L0,1400 Z" fill="url(#hillMid)" />
+              <path d="M0,640 Q560,540 1200,625 T2400,590 L2400,1400 L0,1400 Z" fill="url(#hillNear)" />
+              <path d="M0,980 Q620,890 1320,970 T2400,930 L2400,1400 L0,1400 Z" fill="url(#hillDeep)" />
+            </svg>
+            <div class="landscape-mist"></div>
           </div>
+
+          <!-- Disposición orgánica de lápidas sobre el paisaje -->
+          <div class="cemetery-grid" id="cemetery-grid"></div>
         </div>
-
-        <!-- Controles flotantes de mapa (zoom y encuadre) -->
-        <div class="map-controls" aria-label="Controles de zoom del paisaje">
-          <button class="map-btn" id="btn-map-zoom-in" type="button" title="Acercar">+</button>
-          <span class="map-zoom-label" id="map-zoom-label">100%</span>
-          <button class="map-btn" id="btn-map-zoom-out" type="button" title="Alejar">−</button>
-          <button class="map-btn map-btn-reset" id="btn-map-reset" type="button" title="Restablecer vista">Encuadrar</button>
-        </div>
-
-        <div class="map-hint" id="map-hint">Arrastra para recorrer · Pellizca o usa + / − para acercarte</div>
-      </section>
-    </div>
-  </main>
-
-  <!-- ================================================================= -->
-  <!-- VISTA 3: TALLER DE IMPRESIÓN (TÉRMICA 58/80MM Y POLAROID)         -->
-  <!-- ================================================================= -->
-  <main class="view no-print" id="view-print">
-    <div class="print-shell">
-      <!-- Cabecera de anfitrión + configuración -->
-      <section class="host-bar">
-        <div class="host-qr-mini">
-          <canvas id="host-qr-canvas"></canvas>
-        </div>
-        <div class="host-meta">
-          <div class="host-kicker" id="host-kicker">PANEL DEL ANFITRIÓN · RED LOCAL</div>
-          <div class="host-url-row">
-            <code class="host-url" id="host-join-url">http://localhost:8080</code>
-            <select id="host-ip-select" class="select-dark select-compact" title="Cambiar adaptador IP" hidden></select>
-            <button class="btn btn-small btn-secondary" id="btn-copy-url" type="button">Copiar</button>
-            <button class="btn btn-small btn-accent-outline" id="btn-share-wa" type="button">WhatsApp</button>
-          </div>
-          <div class="host-party-edit">
-            <input type="text" id="inp-party-title" placeholder="Nombre de la celebración" maxlength="60" />
-            <input type="text" id="inp-party-date" placeholder="Año / Fecha" maxlength="24" class="inp-short" />
-            <button class="btn btn-small btn-gold" id="btn-save-settings" type="button">💾 Guardar</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="print-workspace">
-        <!-- Izquierda: Cola de lápidas -->
-        <section class="print-queue-col">
-          <div class="queue-header">
-            <div class="filter-pills" id="print-filters">
-              <button class="chip active" data-filter="all" type="button">Todas</button>
-              <button class="chip" data-filter="pending" type="button">Pendientes</button>
-              <button class="chip" data-filter="printed" type="button">Impresas</button>
-            </div>
-            <div class="queue-bulk">
-              <button class="btn btn-small btn-secondary" id="btn-select-pending" type="button">Sel. pendientes</button>
-              <button class="btn btn-small btn-ghost" id="btn-select-none" type="button">Limpiar</button>
-            </div>
-          </div>
-
-          <div class="print-list" id="print-list"></div>
-        </section>
-
-        <!-- Derecha: Estudio de impresión térmica / polaroid -->
-        <aside class="print-studio-col">
-          <h3>Formato de impresión</h3>
-
-          <div class="format-grid" id="print-format-grid">
-            <button class="format-btn active" data-format="thermal58" type="button">
-              <strong>Ticket 58mm</strong>
-              <span>Térmica estrecha</span>
-            </button>
-            <button class="format-btn" data-format="thermal80" type="button">
-              <strong>Ticket 80mm</strong>
-              <span>Térmica estándar</span>
-            </button>
-            <button class="format-btn" data-format="polaroid" type="button">
-              <strong>Polaroid / Foto</strong>
-              <span>Color individual</span>
-            </button>
-            <button class="format-btn" data-format="sheet4" type="button">
-              <strong>Hoja 4 Polaroids</strong>
-              <span>A4 recortable</span>
-            </button>
-          </div>
-
-          <!-- Ajustes específicos para impresora térmica -->
-          <div class="thermal-options" id="thermal-options">
-            <div class="field-group">
-              <label for="sel-dither">Tramado térmico (B&amp;N)</label>
-              <select id="sel-dither" class="select-dark full-w">
-                <option value="atkinson">Atkinson Fino (recomendado para piedra)</option>
-                <option value="floyd">Floyd-Steinberg (clásico)</option>
-                <option value="threshold">Alto contraste puro (sin puntos)</option>
-              </select>
-            </div>
-
-            <div class="slider-field">
-              <div class="label-row">
-                <label for="rng-t-contrast">Contraste térmico</label>
-                <span class="slider-val" id="val-t-contrast">132%</span>
-              </div>
-              <input type="range" id="rng-t-contrast" min="80" max="210" value="132" />
-            </div>
-
-            <div class="slider-field">
-              <div class="label-row">
-                <label for="rng-t-bright">Brillo del papel</label>
-                <span class="slider-val" id="val-t-bright">+12</span>
-              </div>
-              <input type="range" id="rng-t-bright" min="-50" max="60" value="12" />
-            </div>
-
-            <div class="check-row">
-              <label><input type="checkbox" id="chk-t-header" checked /> Cabecera de fiesta</label>
-              <label><input type="checkbox" id="chk-t-cut" checked /> Línea de corte</label>
-            </div>
-          </div>
-
-          <div class="studio-preview-box">
-            <div class="studio-preview-label" id="studio-preview-label">Vista previa de salida</div>
-            <div class="studio-preview-canvas-wrap" id="studio-preview-wrap">
-              <p class="muted-hint">Selecciona una lápida de la cola para previsualizar.</p>
-            </div>
-          </div>
-
-          <div class="studio-actions">
-            <button class="btn btn-gold full-w" id="btn-print-selected" type="button" disabled>
-              Imprimir selección (<span id="selected-count">0</span>)
-            </button>
-            <button class="btn btn-secondary full-w" id="btn-download-formatted" type="button" disabled>
-              Descargar PNG para app de impresora
-            </button>
-            <p class="field-hint">
-              Para impresoras térmicas Bluetooth (Phomemo, PeriPage, Instax), usa <strong>Descargar PNG</strong> para enviarlo ya tramado.
-            </p>
-          </div>
-        </aside>
       </div>
-    </div>
+
+      <!-- Controles flotantes de mapa (zoom y encuadre) -->
+      <div class="map-controls" aria-label="Controles de zoom del paisaje">
+        <button class="map-btn" id="btn-map-zoom-in" type="button" title="Acercar">+</button>
+        <span class="map-zoom-label" id="map-zoom-label">100%</span>
+        <button class="map-btn" id="btn-map-zoom-out" type="button" title="Alejar">−</button>
+        <button class="map-btn map-btn-reset" id="btn-map-reset" type="button" title="Restablecer vista">Encuadrar</button>
+      </div>
+
+      <div class="map-hint" id="map-hint">Arrastra para recorrer · Pellizca o usa + / − para acercarte</div>
+    </section>
   </main>
 
   <!-- MODAL: QR GRANDE PARA INVITADOS -->
   <div class="modal-backdrop no-print" id="modal-qr" hidden>
     <div class="modal-card modal-qr-card">
       <button class="modal-close" data-close="modal-qr" type="button" aria-label="Cerrar">✕</button>
-      <h2>Escanea para esculpir tu lápida</h2>
+      <h2>Escanea para crear tu lápida</h2>
       <p class="modal-sub" id="modal-qr-sub">Apunta la cámara de tu móvil para entrar y diseñar la tuya</p>
       <div class="qr-big-frame">
         <canvas id="modal-qr-canvas"></canvas>
@@ -566,7 +440,6 @@
           </div>
         </div>
         <div class="detail-info">
-          <div class="detail-num" id="detail-num">#001</div>
           <h2 id="detail-name">Nombre</h2>
           <div class="detail-dates" id="detail-dates"></div>
           <blockquote class="detail-epitaph" id="detail-epitaph"></blockquote>
@@ -575,8 +448,7 @@
           <div class="detail-reactions" id="detail-reactions"></div>
 
           <div class="detail-footer-actions">
-            <a class="btn btn-secondary" id="detail-download" download="lapida.png">Descargar PNG</a>
-            <button class="btn btn-gold" id="detail-go-print" type="button">Enviar a Impresión</button>
+            <a class="btn btn-gold" id="detail-download" download="lapida.png">💾 Guardar PNG</a>
           </div>
         </div>
       </div>
@@ -587,13 +459,13 @@
   <div class="modal-backdrop no-print" id="modal-published" hidden>
     <div class="modal-card modal-success-card">
       <button class="modal-close" data-close="modal-published" type="button" aria-label="Cerrar">✕</button>
-      <h2>Tu lápida ya reposa en el Cementerio</h2>
-      <p class="modal-sub">Aparecerá al instante en el paisaje de la fiesta y en la cola de impresión.</p>
+      <h2>Tu lápida ya reposa en El cementerio</h2>
+      <p class="modal-sub">Aparecerá al instante en el paisaje para que todos puedan visitarla y reaccionar.</p>
       <div class="success-thumb-wrap">
         <img id="published-thumb" alt="Tu lápida" />
       </div>
       <div class="success-actions">
-        <button class="btn btn-gold" id="btn-after-cemetery" type="button">Ver en el Cementerio</button>
+        <button class="btn btn-gold" id="btn-after-cemetery" type="button">Ver en El cementerio</button>
         <a class="btn btn-secondary" id="btn-after-download" download="mi-lapida.png">💾 Guardar recuerdo</a>
         <button class="btn btn-ghost" id="btn-after-new" type="button">Diseñar otra lápida</button>
       </div>
@@ -617,14 +489,10 @@
   <!-- TOAST -->
   <div class="toast no-print" id="toast" hidden></div>
 
-  <!-- ESCENARIO EXCLUSIVO PARA IMPRESIÓN (@media print) -->
-  <section id="print-stage" class="print-only"></section>
-
   <!-- Scripts -->
   <script src="/js/presets.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/stone-engine.js"></script>
-  <script src="/js/thermal.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

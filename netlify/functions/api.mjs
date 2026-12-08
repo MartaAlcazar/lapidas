@@ -7,8 +7,8 @@ const TOMB_PREFIX = "tomb/";
 const IMG_PREFIX = "img/";
 
 const DEFAULT_SETTINGS = {
-  partyTitle: "El Cementerio de la Fiesta",
-  partySubtitle: "Diseña tu última morada con estilo",
+  partyTitle: "El cementerio",
+  partySubtitle: "Crea tu propia lápida",
   partyDate: String(new Date().getFullYear()),
   allowVoting: true,
   preferredHostIp: ""

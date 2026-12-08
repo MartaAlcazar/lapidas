@@ -4,7 +4,6 @@
 
   var PRESETS = window.LAPIDAS_PRESETS;
   var Engine = window.StoneEngine;
-  var Printer = window.PrintProcessor;
   var QR = window.OfflineQR;
 
   // ==================== ESTADO GLOBAL ====================
@@ -17,8 +16,8 @@
       port: 8080,
       joinUrl: window.location.origin,
       settings: {
-        partyTitle: "El Cementerio de la Fiesta",
-        partySubtitle: "Diseña tu última morada con estilo",
+        partyTitle: "El cementerio",
+        partySubtitle: "Crea tu propia lápida",
         partyDate: String(new Date().getFullYear())
       }
     },
@@ -136,6 +135,7 @@
 
   // ==================== NAVEGACIÓN ====================
   function setView(viewName, pushUrl) {
+    if (viewName !== "cemetery") viewName = "editor";
     state.view = viewName;
     if (viewName !== "cemetery" && state.projectorMode) {
       toggleProjectorMode(false);
@@ -150,12 +150,9 @@
     if ($("brand-home")) {
       $("brand-home").classList.toggle("active", viewName === "editor");
     }
-    if ($("nav-party-sub")) {
-      $("nav-party-sub").textContent = viewName === "editor" ? "Taller de escultura" : "Pulsa aquí para esculpir";
-    }
 
     if (pushUrl !== false && window.history && window.history.replaceState) {
-      var targetPath = viewName === "editor" ? "/" : viewName === "cemetery" ? "/cementerio" : "/imprimir";
+      var targetPath = viewName === "editor" ? "/" : "/cementerio";
       if (window.location.pathname !== targetPath) {
         window.history.replaceState({}, "", targetPath);
       }
@@ -167,11 +164,6 @@
       requestAnimationFrame(function () {
         if (!cemeteryMap.hasUserInteracted) fitCemeteryMap();
       });
-    } else if (viewName === "print") {
-      updateMiniPreviewVisibility();
-      renderHostBar();
-      renderPrintQueue();
-      updatePrintPreview();
     } else {
       renderEditorPreview();
       requestAnimationFrame(updateMiniPreviewVisibility);
@@ -185,8 +177,6 @@
     } else if (p.indexOf("/proyector") === 0) {
       setView("cemetery", false);
       toggleProjectorMode(true);
-    } else if (p.indexOf("/imprimir") === 0) {
-      setView("print", false);
     } else {
       setView("editor", false);
     }
@@ -200,49 +190,13 @@
       var data = await res.json();
       state.serverInfo = data;
       applyPartySettings();
-      renderHostBar();
       renderAllQRs();
     } catch (e) {}
   }
 
-  function getHostPin() {
-    try {
-      return sessionStorage.getItem("lapidas_host_pin") || "";
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function setHostPin(pin) {
-    try {
-      sessionStorage.setItem("lapidas_host_pin", pin || "");
-    } catch (e) {}
-  }
-
-  async function hostFetch(url, options) {
-    options = options || {};
-    var headers = Object.assign({}, options.headers || {});
-    var pin = getHostPin();
-    if (pin) headers["x-host-pin"] = pin;
-    var res = await fetch(url, Object.assign({}, options, { headers: headers }));
-    if (res.status === 401) {
-      var entered = window.prompt("Esta acción requiere el PIN de anfitrión:");
-      if (!entered) return res;
-      setHostPin(entered.trim());
-      headers["x-host-pin"] = entered.trim();
-      res = await fetch(url, Object.assign({}, options, { headers: headers }));
-      if (res.status === 401) {
-        setHostPin("");
-        showToast("🔒 PIN incorrecto");
-      }
-    }
-    return res;
-  }
-
   function shareOnWhatsApp() {
     var url = state.serverInfo.joinUrl || window.location.origin;
-    var title = (state.serverInfo.settings && state.serverInfo.settings.partyTitle) || "El Cementerio de la Fiesta";
-    var text = "🪦 ¡Entra en " + title + " y diseña tu propia lápida para imprimirla en la fiesta! " + url;
+    var text = "🪦 ¡Entra en El cementerio y crea tu propia lápida! " + url;
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
   }
 
@@ -271,7 +225,7 @@
       if (newlyArrived.length > 0 && !silent) {
         var latest = newlyArrived[0];
         var who = (latest.design && latest.design.name) || latest.author || "Un invitado";
-        showToast("🪦 Nueva lápida en el cementerio: " + who);
+        showToast("🪦 Nueva lápida en El cementerio: " + who);
       }
 
       if (prevHash !== nextHash) {
@@ -279,13 +233,6 @@
           renderCemetery();
           if (!cemeteryMap.hasUserInteracted) {
             requestAnimationFrame(fitCemeteryMap);
-          }
-        }
-        if (state.view === "print") {
-          renderPrintQueue();
-          if (!state.previewId && list.length > 0) {
-            state.previewId = list[0].id;
-            updatePrintPreview();
           }
         }
         if (state.detailId) {
@@ -298,24 +245,25 @@
 
   function applyPartySettings() {
     var s = state.serverInfo.settings || {};
-    var title = s.partyTitle || "El Cementerio de la Fiesta";
+    var rawTitle = s.partyTitle || "";
+    var title = (!rawTitle || rawTitle === "El Cementerio de la Fiesta") ? "El cementerio" : rawTitle;
+    var sub = "Crea tu propia lápida";
     $("nav-party-title").textContent = title;
+    $("nav-party-sub").textContent = sub;
     $("cemetery-title").textContent = title;
-    document.title = title + " — Taller de Lápidas";
+    document.title = title + " — " + sub;
 
-    var inpTitle = $("inp-party-title");
-    var inpDate = $("inp-party-date");
-    if (document.activeElement !== inpTitle) inpTitle.value = title;
-    if (document.activeElement !== inpDate) inpDate.value = s.partyDate || "";
+    var info = state.serverInfo;
+    var isCloud = info.mode === "cloud" || window.location.protocol === "https:";
+    if ($("modal-qr-sub")) {
+      $("modal-qr-sub").textContent = isCloud
+        ? "Escanea con cualquier móvil (funciona con 4G/5G o Wi-Fi)"
+        : "Conéctate a la misma red Wi-Fi y apunta la cámara de tu móvil";
+    }
   }
 
   function updateBadges() {
-    var total = state.tombstones.length;
-    var pending = state.tombstones.filter(function (t) { return !t.printed; }).length;
-    $("badge-count").textContent = String(total);
-    var pBadge = $("badge-pending");
-    pBadge.textContent = String(pending);
-    pBadge.hidden = pending === 0;
+    $("badge-count").textContent = String(state.tombstones.length);
   }
 
   function renderAllQRs() {
@@ -327,9 +275,6 @@
     if ($("projector-qr-canvas")) {
       QR.renderToCanvas($("projector-qr-canvas"), url, { size: 150 });
       $("projector-url").textContent = url;
-    }
-    if ($("host-qr-canvas")) {
-      QR.renderToCanvas($("host-qr-canvas"), url, { size: 130 });
     }
   }
 
@@ -1319,33 +1264,40 @@
     }
   }
 
+  function getEffectiveMinScale() {
+    var vp = $("cemetery-viewport");
+    var world = $("cemetery-world");
+    if (!vp || !world) return cemeteryMap.minScale;
+    var vw = vp.clientWidth || 360;
+    var vh = vp.clientHeight || 480;
+    var ww = world.offsetWidth || 2240;
+    var wh = world.offsetHeight || 1220;
+    return Math.max(cemeteryMap.minScale, vw / ww, vh / wh);
+  }
+
   function clampMapPosition() {
     var vp = $("cemetery-viewport");
     var world = $("cemetery-world");
     if (!vp || !world) return;
     var vw = vp.clientWidth || 360;
     var vh = vp.clientHeight || 480;
+    var minS = getEffectiveMinScale();
+    if (cemeteryMap.scale < minS) cemeteryMap.scale = minS;
+
     var ww = (world.offsetWidth || 2240) * cemeteryMap.scale;
     var wh = (world.offsetHeight || 1220) * cemeteryMap.scale;
 
-    var pad = 140;
-    if (ww <= vw) {
-      cemeteryMap.tx = (vw - ww) / 2;
-    } else {
-      cemeteryMap.tx = Math.min(pad, Math.max(vw - ww - pad, cemeteryMap.tx));
-    }
-    if (wh <= vh) {
-      cemeteryMap.ty = Math.max(0, (vh - wh) / 2);
-    } else {
-      cemeteryMap.ty = Math.min(pad, Math.max(vh - wh - pad, cemeteryMap.ty));
-    }
+    // Cero margen exterior: el paisaje siempre cubre el 100% del viewport de borde a borde
+    cemeteryMap.tx = Math.min(0, Math.max(vw - ww, cemeteryMap.tx));
+    cemeteryMap.ty = Math.min(0, Math.max(vh - wh, cemeteryMap.ty));
   }
 
   function zoomMapAt(targetScale, focalX, focalY, smooth) {
     var vp = $("cemetery-viewport");
     if (!vp) return;
     var prev = cemeteryMap.scale;
-    var next = Math.max(cemeteryMap.minScale, Math.min(cemeteryMap.maxScale, targetScale));
+    var minS = getEffectiveMinScale();
+    var next = Math.max(minS, Math.min(cemeteryMap.maxScale, targetScale));
     if (focalX === undefined) focalX = vp.clientWidth / 2;
     if (focalY === undefined) focalY = vp.clientHeight / 2;
 
@@ -1366,18 +1318,12 @@
     var ww = world.offsetWidth || 2240;
     var wh = world.offsetHeight || 1220;
 
-    // Encuadre panorámico amplio para disfrutar del paisaje completo (incluso con ~40 tumbas)
-    var fitX = vw / ww;
-    var fitY = vh / wh;
-    var ideal = Math.min(fitX * 1.06, fitY * 1.04);
-    if (vw < 640) {
-      ideal = Math.max(0.32, Math.min(0.48, fitX * 1.35));
-    } else {
-      ideal = Math.max(0.45, Math.min(0.76, ideal));
-    }
-    cemeteryMap.scale = Math.max(cemeteryMap.minScale, Math.min(1.0, ideal));
+    // Encuadre panorámico a pantalla completa sin ningún margen exterior
+    var minCover = Math.max(vw / ww, vh / wh);
+    var ideal = vw < 640 ? Math.max(minCover, 0.56) : Math.max(minCover, 0.68);
+    cemeteryMap.scale = Math.min(1.0, ideal);
     cemeteryMap.tx = (vw - ww * cemeteryMap.scale) / 2;
-    cemeteryMap.ty = Math.max(-20, Math.min(0, (vh - wh * cemeteryMap.scale) * 0.28));
+    cemeteryMap.ty = 0;
     clampMapPosition();
     applyMapTransform(true);
   }
@@ -1523,7 +1469,6 @@
     renderCemeteryStats();
 
     $("cemetery-empty").hidden = list.length > 0;
-    $("cemetery-landscape").hidden = list.length === 0;
 
     // Sort
     if (state.cemeterySort === "candles" || state.cemeterySort === "flowers" || state.cemeterySort === "laugh" || state.cemeterySort === "cry") {
@@ -1701,7 +1646,6 @@
     var detailOff = $("detail-offerings");
     detailOff.innerHTML = "";
     syncOfferingsContainer(detailOff, t.id, r.candles || 0, r.flowers || 0, false);
-    $("detail-num").textContent = "LÁPIDA #" + String(t.number || 1).padStart(3, "0");
     $("detail-name").textContent = d.name || t.author || "Anónimo";
     $("detail-dates").textContent = d.dates || "";
     $("detail-epitaph").textContent = d.epitaph || "Sin epitafio";
@@ -1739,272 +1683,7 @@
     } else if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(function () {});
     }
-  }
-
-  // ==================== VISTA 3: TALLER DE IMPRESIÓN ====================
-  function renderHostBar() {
-    var info = state.serverInfo;
-    var isCloud = info.mode === "cloud" || window.location.protocol === "https:";
-    $("host-join-url").textContent = info.joinUrl || window.location.origin;
-    if ($("host-kicker")) {
-      $("host-kicker").textContent = isCloud
-        ? "PANEL DEL ANFITRIÓN · WEB PÚBLICA ONLINE (4G/5G Y WI-FI)"
-        : "PANEL DEL ANFITRIÓN · RED LOCAL WI-FI";
-    }
-    if ($("modal-qr-sub")) {
-      $("modal-qr-sub").textContent = isCloud
-        ? "Escanea con cualquier móvil (funciona con 4G/5G o Wi-Fi, sin instalar nada)"
-        : "Conéctate a la misma red Wi-Fi y apunta la cámara de tu móvil";
-    }
-
-    var ipSel = $("host-ip-select");
-    if (!isCloud && info.ips && info.ips.length > 1) {
-      ipSel.hidden = false;
-      ipSel.innerHTML = "";
-      info.ips.forEach(function (ip) {
-        var opt = document.createElement("option");
-        opt.value = ip;
-        opt.textContent = "IP: " + ip;
-        opt.selected = ip === info.activeIp;
-        ipSel.appendChild(opt);
-      });
-    } else {
-      ipSel.hidden = true;
-    }
-  }
-
-  function getFilteredPrintItems() {
-    return state.tombstones.filter(function (t) {
-      if (state.printFilter === "pending") return !t.printed;
-      if (state.printFilter === "printed") return Boolean(t.printed);
-      return true;
-    });
-  }
-
-  function renderPrintQueue() {
-    var listEl = $("print-list");
-    var items = getFilteredPrintItems();
-    listEl.innerHTML = "";
-
-    if (items.length === 0) {
-      listEl.innerHTML = '<p class="muted-hint" style="text-align:center;padding:30px 10px;">No hay lápidas en esta vista todavía.</p>';
-      updateSelectionControls();
-      return;
-    }
-
-    items.forEach(function (t) {
-      var checked = Boolean(state.selectedIds[t.id]);
-      var name = (t.design && t.design.name) || t.author || "Anónimo";
-      var ep = (t.design && t.design.epitaph) || "";
-      var num = "#" + String(t.number || 1).padStart(3, "0");
-
-      var row = document.createElement("div");
-      row.className = "print-item" + (checked ? " selected" : "");
-
-      row.innerHTML =
-        '<input type="checkbox" class="print-item-check"' + (checked ? " checked" : "") + " />" +
-        '<img class="print-item-thumb" src="' + escapeHtml(t.imageUrl) + '" alt="" />' +
-        '<div class="print-item-info">' +
-          '<div class="print-item-title">' + num + " · " + escapeHtml(name) + "</div>" +
-          '<div class="print-item-sub">' + escapeHtml(ep) + "</div>" +
-          '<span class="status-pill ' + (t.printed ? "status-done" : "status-pending") + '">' +
-            (t.printed ? "✓ Impresa (" + (t.printedCount || 1) + ")" : "Pendiente") +
-          "</span>" +
-        "</div>" +
-        '<div class="print-item-actions">' +
-          '<button class="btn btn-small btn-secondary" data-act="single" title="Imprimir esta lápida">🖨️</button>' +
-          '<button class="btn btn-small btn-ghost" data-act="toggle" title="Marcar impresa/pendiente">' + (t.printed ? "↩" : "✓") + "</button>" +
-          '<button class="btn btn-small btn-danger-ghost" data-act="delete" title="Eliminar lápida">🗑</button>' +
-        "</div>";
-
-      var cb = row.querySelector(".print-item-check");
-      row.addEventListener("click", function (ev) {
-        if (ev.target.closest("button")) return;
-        if (ev.target !== cb) cb.checked = !cb.checked;
-        if (cb.checked) state.selectedIds[t.id] = true;
-        else delete state.selectedIds[t.id];
-        state.previewId = t.id;
-        renderPrintQueue();
-        updatePrintPreview();
-      });
-
-      row.querySelector('[data-act="single"]').addEventListener("click", function () {
-        state.previewId = t.id;
-        printTombstoneList([t]);
-      });
-
-      row.querySelector('[data-act="toggle"]').addEventListener("click", async function () {
-        var res = await hostFetch("/api/tombstones/" + encodeURIComponent(t.id) + "/printed", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ printed: !t.printed, increment: !t.printed })
-        });
-        if (res.ok) await fetchTombstones(true);
-      });
-
-      row.querySelector('[data-act="delete"]').addEventListener("click", async function () {
-        if (!confirm("¿Seguro que quieres eliminar la lápida de " + name + "?")) return;
-        var res = await hostFetch("/api/tombstones/" + encodeURIComponent(t.id), { method: "DELETE" });
-        if (!res.ok) return;
-        delete state.selectedIds[t.id];
-        if (state.previewId === t.id) state.previewId = null;
-        await fetchTombstones(true);
-        showToast("🗑 Lápida eliminada");
-      });
-
-      listEl.appendChild(row);
-    });
-
-    updateSelectionControls();
-  }
-
-  function getSelectedTombstones() {
-    return state.tombstones.filter(function (t) { return Boolean(state.selectedIds[t.id]); });
-  }
-
-  function updateSelectionControls() {
-    var sel = getSelectedTombstones();
-    $("selected-count").textContent = String(sel.length);
-    $("btn-print-selected").disabled = sel.length === 0;
-    var hasAnyPreview = Boolean(getPreviewTarget());
-    $("btn-download-formatted").disabled = !hasAnyPreview;
-  }
-
-  function getPreviewTarget() {
-    var sel = getSelectedTombstones();
-    if (state.previewId) {
-      var found = state.tombstones.find(function (t) { return t.id === state.previewId; });
-      if (found) return found;
-    }
-    if (sel.length > 0) return sel[0];
-    if (state.tombstones.length > 0) return state.tombstones[0];
-    return null;
-  }
-
-  async function renderFormattedCanvas(tombstone) {
-    var s = state.serverInfo.settings || {};
-    var isThermal = state.printFormat === "thermal58" || state.printFormat === "thermal80";
-    if (isThermal) {
-      return Printer.renderThermalTicket(tombstone, {
-        paperWidth: state.printFormat === "thermal80" ? "80mm" : "58mm",
-        ditherMode: state.thermal.ditherMode,
-        contrast: state.thermal.contrast,
-        brightness: state.thermal.brightness,
-        showHeader: state.thermal.showHeader,
-        showCutLine: state.thermal.showCutLine,
-        partyTitle: s.partyTitle || "EL CEMENTERIO DE LA FIESTA",
-        partyDate: s.partyDate || ""
-      });
-    }
-    return Printer.renderPolaroidCard(tombstone, {
-      partyTitle: s.partyTitle || "El Cementerio de la Fiesta",
-      partyDate: s.partyDate || ""
-    });
-  }
-
-  var previewSeq = 0;
-  async function updatePrintPreview() {
-    var isThermal = state.printFormat === "thermal58" || state.printFormat === "thermal80";
-    $("thermal-options").hidden = !isThermal;
-
-    var wrap = $("studio-preview-wrap");
-    var target = getPreviewTarget();
-    updateSelectionControls();
-
-    if (!target) {
-      wrap.innerHTML = '<p class="muted-hint">Aún no hay lápidas para previsualizar.</p>';
-      return;
-    }
-
-    var seq = ++previewSeq;
-    var labelMap = {
-      thermal58: "Vista previa Ticket Térmico 58mm (B&N real)",
-      thermal80: "Vista previa Ticket Térmico 80mm (B&N real)",
-      polaroid: "Vista previa Tarjeta Polaroid / Instax",
-      sheet4: "Vista previa Tarjeta (se imprimen 4 por hoja A4)"
-    };
-    $("studio-preview-label").textContent = labelMap[state.printFormat] || "Vista previa";
-
-    try {
-      var canvas = await renderFormattedCanvas(target);
-      if (seq !== previewSeq) return;
-      wrap.innerHTML = "";
-      wrap.appendChild(canvas);
-    } catch (e) {
-      wrap.innerHTML = '<p class="muted-hint">Error al generar vista previa.</p>';
-    }
-  }
-
-  // Inyecta la regla @page exacta para el formato de impresora elegido
-  function setDynamicPrintPageRule(format) {
-    var styleId = "dynamic-print-page-style";
-    var el = document.getElementById(styleId);
-    if (!el) {
-      el = document.createElement("style");
-      el.id = styleId;
-      document.head.appendChild(el);
-    }
-    if (format === "thermal58") {
-      el.textContent = "@media print { @page { size: 58mm auto; margin: 1mm; } }";
-    } else if (format === "thermal80") {
-      el.textContent = "@media print { @page { size: 80mm auto; margin: 1mm; } }";
-    } else if (format === "polaroid") {
-      el.textContent = "@media print { @page { size: 78mm 100mm; margin: 2mm; } }";
-    } else {
-      el.textContent = "@media print { @page { size: A4 portrait; margin: 6mm; } }";
-    }
-  }
-
-  async function printTombstoneList(items) {
-    if (!items || items.length === 0) return;
-    showToast("🖨️ Preparando " + items.length + (items.length === 1 ? " lápida..." : " lápidas..."));
-
-    var stage = $("print-stage");
-    stage.innerHTML = "";
-    stage.className = "print-only mode-" + state.printFormat;
-    setDynamicPrintPageRule(state.printFormat);
-
-    var renderedUrls = [];
-    for (var i = 0; i < items.length; i++) {
-      var c = await renderFormattedCanvas(items[i]);
-      renderedUrls.push(c.toDataURL("image/png"));
-    }
-
-    if (state.printFormat === "sheet4") {
-      for (var p = 0; p < renderedUrls.length; p += 4) {
-        var sheet = document.createElement("div");
-        sheet.className = "print-sheet";
-        for (var j = p; j < Math.min(p + 4, renderedUrls.length); j++) {
-          var img = document.createElement("img");
-          img.src = renderedUrls[j];
-          sheet.appendChild(img);
-        }
-        stage.appendChild(sheet);
-      }
-    } else {
-      renderedUrls.forEach(function (u) {
-        var page = document.createElement("div");
-        page.className = "print-page";
-        var img = document.createElement("img");
-        img.src = u;
-        page.appendChild(img);
-        stage.appendChild(page);
-      });
-    }
-
-    // Wait briefly so all <img> decode before invoking browser print dialog
-    setTimeout(async function () {
-      window.print();
-      // Mark printed on server
-      try {
-        await hostFetch("/api/tombstones/batch-printed", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ids: items.map(function (x) { return x.id; }) })
-        });
-        await fetchTombstones(true);
-      } catch (e) {}
-    }, 220);
+    requestAnimationFrame(fitCemeteryMap);
   }
 
   function bindGlobalAndPanelEvents() {
@@ -2057,18 +1736,6 @@
       renderEditorPreview();
     });
 
-    // Detail modal -> jump to print
-    $("detail-go-print").addEventListener("click", function () {
-      if (state.detailId) {
-        state.selectedIds = {};
-        state.selectedIds[state.detailId] = true;
-        state.previewId = state.detailId;
-      }
-      $("modal-detail").hidden = true;
-      state.detailId = null;
-      setView("print");
-    });
-
     // Cemetery controls
     $("cemetery-sort").addEventListener("change", function (e) {
       state.cemeterySort = e.target.value;
@@ -2088,132 +1755,7 @@
       setView("editor");
     });
 
-    // Host bar actions
-    $("btn-copy-url").addEventListener("click", function () {
-      var u = state.serverInfo.joinUrl || window.location.origin;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(u).then(function () {
-          showToast("📋 Enlace copiado: " + u);
-        });
-      } else {
-        showToast("Enlace: " + u);
-      }
-    });
-
-    $("btn-share-wa").addEventListener("click", shareOnWhatsApp);
     $("btn-modal-wa").addEventListener("click", shareOnWhatsApp);
-
-    $("host-ip-select").addEventListener("change", async function (e) {
-      var ip = e.target.value;
-      var res = await hostFetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preferredHostIp: ip })
-      });
-      if (res.ok) {
-        await fetchServerInfo();
-        showToast("📡 Dirección QR actualizada a " + ip);
-      }
-    });
-
-    $("btn-save-settings").addEventListener("click", async function () {
-      var title = $("inp-party-title").value.trim() || "El Cementerio de la Fiesta";
-      var date = $("inp-party-date").value.trim();
-      var res = await hostFetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ partyTitle: title, partyDate: date })
-      });
-      if (res.ok) {
-        await fetchServerInfo();
-        updatePrintPreview();
-        showToast("✓ Datos de la celebración guardados");
-      }
-    });
-
-    // Print filters & bulk selection
-    document.querySelectorAll("#print-filters .chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        state.printFilter = chip.dataset.filter;
-        document.querySelectorAll("#print-filters .chip").forEach(function (c) {
-          c.classList.toggle("active", c === chip);
-        });
-        renderPrintQueue();
-      });
-    });
-
-    $("btn-select-pending").addEventListener("click", function () {
-      state.selectedIds = {};
-      state.tombstones.forEach(function (t) {
-        if (!t.printed) state.selectedIds[t.id] = true;
-      });
-      renderPrintQueue();
-      updatePrintPreview();
-    });
-
-    $("btn-select-none").addEventListener("click", function () {
-      state.selectedIds = {};
-      renderPrintQueue();
-      updatePrintPreview();
-    });
-
-    // Print format switcher
-    document.querySelectorAll("#print-format-grid .format-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.printFormat = btn.dataset.format;
-        document.querySelectorAll("#print-format-grid .format-btn").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
-        });
-        updatePrintPreview();
-      });
-    });
-
-    // Thermal tuning controls
-    $("sel-dither").addEventListener("change", function (e) {
-      state.thermal.ditherMode = e.target.value;
-      updatePrintPreview();
-    });
-    $("rng-t-contrast").addEventListener("input", function (e) {
-      var pct = Number(e.target.value);
-      state.thermal.contrast = pct / 100;
-      $("val-t-contrast").textContent = pct + "%";
-      updatePrintPreview();
-    });
-    $("rng-t-bright").addEventListener("input", function (e) {
-      var val = Number(e.target.value);
-      state.thermal.brightness = val;
-      $("val-t-bright").textContent = (val >= 0 ? "+" : "") + val;
-      updatePrintPreview();
-    });
-    $("chk-t-header").addEventListener("change", function (e) {
-      state.thermal.showHeader = e.target.checked;
-      updatePrintPreview();
-    });
-    $("chk-t-cut").addEventListener("change", function (e) {
-      state.thermal.showCutLine = e.target.checked;
-      updatePrintPreview();
-    });
-
-    // Print & Download formatted buttons
-    $("btn-print-selected").addEventListener("click", function () {
-      var sel = getSelectedTombstones();
-      printTombstoneList(sel);
-    });
-
-    $("btn-download-formatted").addEventListener("click", async function () {
-      var sel = getSelectedTombstones();
-      var targets = sel.length > 0 ? sel : [getPreviewTarget()].filter(Boolean);
-      if (targets.length === 0) return;
-
-      for (var i = 0; i < targets.length; i++) {
-        var t = targets[i];
-        var c = await renderFormattedCanvas(t);
-        var suffix = state.printFormat;
-        var num = String(t.number || 1).padStart(3, "0");
-        downloadDataUrl(c.toDataURL("image/png"), "lapida-" + num + "-" + suffix + ".png");
-      }
-      showToast("⬇️ Descargando " + targets.length + " archivo(s) listos para imprimir");
-    });
   }
 
   // ==================== ARRANQUE ====================

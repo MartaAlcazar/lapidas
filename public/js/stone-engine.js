@@ -1098,20 +1098,39 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Helper: texto cincelado con interletrado (tracking)
+    // Helper: texto cincelado con interletrado (tracking) SIN distorsión horizontal
+    function measureSpacedWidth(text, tracking) {
+      if (!text) return 0;
+      if (!tracking || tracking <= 0) return ctx.measureText(text).width;
+      var chars = Array.from(String(text));
+      var sum = 0;
+      for (var i = 0; i < chars.length; i++) sum += ctx.measureText(chars[i]).width;
+      return sum + tracking * Math.max(0, chars.length - 1);
+    }
+
     function drawSpacedChiseledText(text, cx, cy, tracking, maxW) {
       if (!text) return;
+      var totalW = measureSpacedWidth(text, tracking);
+      var uniformScale = maxW && totalW > maxW ? maxW / totalW : 1;
+
       if (!tracking || tracking <= 0) {
-        drawChiseledText(ctx, text, cx, cy, eng, maxW);
+        if (uniformScale < 1) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(uniformScale, uniformScale);
+          drawChiseledText(ctx, text, 0, 0, eng);
+          ctx.restore();
+        } else {
+          drawChiseledText(ctx, text, cx, cy, eng);
+        }
         return;
       }
+
       var chars = Array.from(String(text));
       var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
-      var totalW = widths.reduce(function (a, b) { return a + b; }, 0) + tracking * Math.max(0, chars.length - 1);
-      var scaleX = maxW && totalW > maxW ? maxW / totalW : 1;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.scale(scaleX, 1);
+      if (uniformScale < 1) ctx.scale(uniformScale, uniformScale);
       var x = -totalW / 2;
       for (var i = 0; i < chars.length; i++) {
         var cw = widths[i];
@@ -1217,12 +1236,19 @@
       ctx.font = titleWeight + " " + nameSize + "px " + fontCfg.titleFamily;
     }
 
-    // 1) Header
+    // 1) Header (auto-escala proporcionalmente sin distorsionar jamás las letras)
     if (headerText) {
       var displayHeader = caseMode === "normal" ? headerText : headerText.toUpperCase();
-      ctx.font = titleWeight + " " + hHeaderSize + "px " + fontCfg.titleFamily;
-      drawSpacedChiseledText(displayHeader, W / 2, cursorY, hHeaderTrack, safeWidth);
-      var headerGap = Math.round(hHeaderSize * 0.55 + Math.max(46, nameSize * 0.66) + 26);
+      var actualHeaderSize = hHeaderSize;
+      var actualHeaderTrack = hHeaderTrack;
+      ctx.font = titleWeight + " " + actualHeaderSize + "px " + fontCfg.titleFamily;
+      while (actualHeaderSize > 22 && measureSpacedWidth(displayHeader, actualHeaderTrack) > safeWidth) {
+        actualHeaderSize -= 2;
+        actualHeaderTrack = Math.max(1, actualHeaderTrack * 0.92);
+        ctx.font = titleWeight + " " + actualHeaderSize + "px " + fontCfg.titleFamily;
+      }
+      drawSpacedChiseledText(displayHeader, W / 2, cursorY, actualHeaderTrack, safeWidth);
+      var headerGap = Math.round(actualHeaderSize * 0.55 + Math.max(46, nameSize * 0.66) + 26);
       cursorY += headerGap;
     }
 
@@ -1257,13 +1283,13 @@
         }
       }
       drawSpacedChiseledText(datesText, W / 2, cursorY, hierarchy === "minimal" ? 4 : 0, safeWidth);
-      cursorY += hDateSize + 14;
+      cursorY += hDateSize + (hierarchy === "epitaph" ? 26 : 14);
     }
 
     // 4) Divider
     if (hShowDivider) {
       drawDivider(ctx, W / 2, cursorY, Math.min(185, safeWidth * 0.34), eng);
-      cursorY += hierarchy === "minimal" ? 56 : 46;
+      cursorY += hierarchy === "epitaph" ? 72 : hierarchy === "minimal" ? 56 : 46;
     } else {
       cursorY += 24;
     }

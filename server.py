@@ -41,8 +41,8 @@ DATA_LOCK = threading.Lock()
 DEFAULT_PORT = 8080
 
 DEFAULT_SETTINGS = {
-    "partyTitle": u"El Cementerio de la Fiesta",
-    "partySubtitle": u"Diseña tu última morada con estilo",
+    "partyTitle": u"El cementerio",
+    "partySubtitle": u"Crea tu propia lápida",
     "partyDate": time.strftime("%Y"),
     "allowVoting": True,
     "preferredHostIp": ""
