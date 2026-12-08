@@ -1152,16 +1152,15 @@
     plot.style.setProperty("--sc", scale.toFixed(3));
 
     var name = (t.design && t.design.name) || t.author || "Anónimo";
-    var num = "#" + String(t.number || 1).padStart(3, "0");
     var r = t.reactions || {};
 
     plot.innerHTML =
       '<div class="tomb-monument-stage" data-open="' + escapeHtml(t.id) + '">' +
-        '<span class="tomb-num-pill">' + num + "</span>" +
         '<div class="tomb-candle-aura" style="--aura:0"></div>' +
         '<div class="tomb-mound"></div>' +
         '<img class="tomb-stone-img" src="' + escapeHtml(t.imageUrl) + '" alt="' + escapeHtml(name) + '" loading="lazy" />' +
         '<div class="tomb-offerings" aria-hidden="true"></div>' +
+        '<div class="emoji-burst-layer" aria-hidden="true"></div>' +
       "</div>" +
       '<div class="tomb-plate">' +
         '<div class="tomb-card-name">' + escapeHtml(name) + "</div>" +
@@ -1214,14 +1213,40 @@
 
   // ==================== MAPA INTERACTIVO (PAN Y PINCH-ZOOM) ====================
   var cemeteryMap = {
-    scale: 1,
+    scale: 0.6,
     tx: 0,
     ty: 0,
-    minScale: 0.42,
+    minScale: 0.24,
     maxScale: 2.6,
     didDrag: false,
     hasUserInteracted: false
   };
+
+  function spawnFloatingEmoji(container, emojiChar) {
+    if (!container) return;
+    var burstSpecs = [
+      { x: 50, y: 42, size: 42, drift: (Math.random() - 0.5) * 24, delay: 0, dur: 1.15 },
+      { x: 34 + Math.random() * 8, y: 34, size: 24, drift: -18 - Math.random() * 14, delay: 0.08, dur: 1.05 },
+      { x: 60 + Math.random() * 8, y: 36, size: 26, drift: 16 + Math.random() * 14, delay: 0.14, dur: 1.1 }
+    ];
+    burstSpecs.forEach(function (spec) {
+      var el = document.createElement("span");
+      el.className = "floating-reaction-emoji";
+      el.textContent = emojiChar;
+      el.style.setProperty("--fx", spec.x.toFixed(1) + "%");
+      el.style.setProperty("--fy", spec.y + "%");
+      el.style.setProperty("--fsize", spec.size + "px");
+      el.style.setProperty("--fdrift", spec.drift.toFixed(1) + "px");
+      el.style.setProperty("--fdelay", spec.delay + "s");
+      el.style.setProperty("--fdur", spec.dur + "s");
+      el.style.setProperty("--frot0", ((Math.random() - 0.5) * 16).toFixed(1) + "deg");
+      el.style.setProperty("--frot1", ((Math.random() - 0.5) * 16).toFixed(1) + "deg");
+      container.appendChild(el);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, Math.round((spec.dur + spec.delay) * 1000) + 120);
+    });
+  }
 
   function applyMapTransform(smooth) {
     var world = $("cemetery-world");
@@ -1240,10 +1265,10 @@
     if (!vp || !world) return;
     var vw = vp.clientWidth || 360;
     var vh = vp.clientHeight || 480;
-    var ww = (world.offsetWidth || 1180) * cemeteryMap.scale;
-    var wh = (world.offsetHeight || 540) * cemeteryMap.scale;
+    var ww = (world.offsetWidth || 2240) * cemeteryMap.scale;
+    var wh = (world.offsetHeight || 1220) * cemeteryMap.scale;
 
-    var pad = 90;
+    var pad = 140;
     if (ww <= vw) {
       cemeteryMap.tx = (vw - ww) / 2;
     } else {
@@ -1278,14 +1303,21 @@
 
     var vw = vp.clientWidth;
     var vh = vp.clientHeight;
-    var ww = world.offsetWidth || 1180;
-    var wh = world.offsetHeight || 540;
+    var ww = world.offsetWidth || 2240;
+    var wh = world.offsetHeight || 1220;
 
-    // En móvil mostramos una vista panorámica (para recorrer y hacer zoom sobre cada lápida)
-    var ideal = vw < 640 ? Math.max(0.54, Math.min(0.76, (vw / ww) * 1.45)) : Math.min(1, vw / ww);
-    cemeteryMap.scale = Math.max(cemeteryMap.minScale, Math.min(1.05, ideal));
+    // Encuadre panorámico amplio para disfrutar del paisaje completo (incluso con ~40 tumbas)
+    var fitX = vw / ww;
+    var fitY = vh / wh;
+    var ideal = Math.min(fitX * 1.06, fitY * 1.04);
+    if (vw < 640) {
+      ideal = Math.max(0.32, Math.min(0.48, fitX * 1.35));
+    } else {
+      ideal = Math.max(0.45, Math.min(0.76, ideal));
+    }
+    cemeteryMap.scale = Math.max(cemeteryMap.minScale, Math.min(1.0, ideal));
     cemeteryMap.tx = (vw - ww * cemeteryMap.scale) / 2;
-    cemeteryMap.ty = Math.max(0, (vh - wh * cemeteryMap.scale) / 2);
+    cemeteryMap.ty = Math.max(-20, Math.min(0, (vh - wh * cemeteryMap.scale) * 0.28));
     clampMapPosition();
     applyMapTransform(true);
   }
@@ -1494,10 +1526,21 @@
       localTarget.reactions = localTarget.reactions || {};
       localTarget.reactions[kind] = Math.max(0, Number(localTarget.reactions[kind] || 0) + delta);
       var plotEl = $("cemetery-grid").querySelector('[data-tomb-id="' + id + '"]');
-      if (plotEl) updatePlotInPlace(plotEl, localTarget, true);
+      if (plotEl) {
+        updatePlotInPlace(plotEl, localTarget, true);
+        if (delta > 0 && (kind === "cry" || kind === "laugh")) {
+          spawnFloatingEmoji(plotEl.querySelector(".emoji-burst-layer"), kind === "cry" ? "😭" : "😂");
+        }
+      }
       renderCemeteryStats();
       if (state.showPodium) renderPodium();
-      if (state.detailId === id) syncDetailReactions(localTarget, true);
+      if (state.detailId === id) {
+        syncDetailReactions(localTarget, true);
+        if (delta > 0 && (kind === "cry" || kind === "laugh")) {
+          var detailStage = $("modal-detail").querySelector(".detail-monument-stage");
+          spawnFloatingEmoji(detailStage, kind === "cry" ? "😭" : "😂");
+        }
+      }
     }
 
     try {

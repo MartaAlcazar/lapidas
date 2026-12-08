@@ -356,32 +356,43 @@
         <div class="cemetery-viewport" id="cemetery-viewport">
           <div class="cemetery-world" id="cemetery-world">
             <div class="landscape-backdrop" aria-hidden="true">
+              <div class="landscape-stars"></div>
               <div class="landscape-moon"></div>
-              <svg class="landscape-hills" viewBox="0 0 1440 420" preserveAspectRatio="none">
+              <svg class="landscape-hills" viewBox="0 0 2400 1400" preserveAspectRatio="xMidYMin slice">
                 <defs>
                   <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#22262e" stop-opacity="0.72" />
-                    <stop offset="100%" stop-color="#12141a" stop-opacity="0.96" />
-                  </linearGradient>
-                  <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#1a1d24" stop-opacity="0.88" />
-                    <stop offset="100%" stop-color="#0e1015" stop-opacity="0.98" />
-                  </linearGradient>
-                  <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#14171c" stop-opacity="0.94" />
+                    <stop offset="0%" stop-color="#222630" stop-opacity="0.72" />
+                    <stop offset="55%" stop-color="#14171f" stop-opacity="0.92" />
                     <stop offset="100%" stop-color="#0b0c10" stop-opacity="1" />
                   </linearGradient>
+                  <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1a1e26" stop-opacity="0.86" />
+                    <stop offset="65%" stop-color="#0f1117" stop-opacity="0.98" />
+                    <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
+                  </linearGradient>
+                  <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#14171d" stop-opacity="0.92" />
+                    <stop offset="50%" stop-color="#0d0f14" stop-opacity="0.98" />
+                    <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
+                  </linearGradient>
+                  <linearGradient id="hillDeep" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#12151b" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#0a0b0e" stop-opacity="1" />
+                  </linearGradient>
                 </defs>
-                <!-- Siluetas abstractas de cipreses lejanos -->
-                <path d="M132,240 C124,185 130,138 140,108 C150,138 156,185 148,240 Z" fill="#191c22" opacity="0.78" />
-                <path d="M168,248 C162,202 167,168 175,144 C183,168 188,202 182,248 Z" fill="#191c22" opacity="0.62" />
-                <path d="M1245,230 C1237,172 1244,126 1254,94 C1264,126 1271,172 1263,230 Z" fill="#191c22" opacity="0.74" />
-                <path d="M1288,242 C1282,196 1287,162 1295,138 C1303,162 1308,196 1302,242 Z" fill="#191c22" opacity="0.56" />
-                <path d="M740,210 C735,172 739,144 745,124 C751,144 755,172 750,210 Z" fill="#1c2028" opacity="0.52" />
-                <!-- Colinas ondulantes en capas -->
-                <path d="M0,255 Q240,165 520,225 T1040,205 T1440,235 L1440,420 L0,420 Z" fill="url(#hillFar)" />
-                <path d="M0,305 Q320,235 680,285 T1220,260 T1440,295 L1440,420 L0,420 Z" fill="url(#hillMid)" />
-                <path d="M0,355 Q380,310 760,348 T1440,335 L1440,420 L0,420 Z" fill="url(#hillNear)" />
+                <!-- Siluetas abstractas de cipreses repartidos por el horizonte amplio -->
+                <path d="M180,295 C170,228 178,170 190,132 C202,170 210,228 200,295 Z" fill="#181c24" opacity="0.78" />
+                <path d="M226,305 C219,250 225,208 234,180 C243,208 249,250 242,305 Z" fill="#181c24" opacity="0.6" />
+                <path d="M780,255 C773,205 778,166 787,138 C796,166 801,205 794,255 Z" fill="#1a1e28" opacity="0.54" />
+                <path d="M1480,248 C1472,190 1478,148 1488,116 C1498,148 1504,190 1496,248 Z" fill="#181c24" opacity="0.58" />
+                <path d="M1522,262 C1516,218 1521,185 1529,162 C1537,185 1542,218 1536,262 Z" fill="#181c24" opacity="0.46" />
+                <path d="M2140,285 C2130,218 2138,162 2150,124 C2162,162 2170,218 2160,285 Z" fill="#181c24" opacity="0.74" />
+                <path d="M2190,298 C2183,245 2189,206 2198,178 C2207,206 2213,245 2206,298 Z" fill="#181c24" opacity="0.56" />
+                <!-- Colinas continuas hasta el fondo completo del valle -->
+                <path d="M0,310 Q380,195 820,270 T1680,240 T2400,285 L2400,1400 L0,1400 Z" fill="url(#hillFar)" />
+                <path d="M0,415 Q480,320 1020,390 T1920,350 T2400,405 L2400,1400 L0,1400 Z" fill="url(#hillMid)" />
+                <path d="M0,640 Q560,540 1200,625 T2400,590 L2400,1400 L0,1400 Z" fill="url(#hillNear)" />
+                <path d="M0,980 Q620,890 1320,970 T2400,930 L2400,1400 L0,1400 Z" fill="url(#hillDeep)" />
               </svg>
               <div class="landscape-mist"></div>
             </div>

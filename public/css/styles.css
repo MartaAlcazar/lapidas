@@ -1053,11 +1053,12 @@ input[type="range"] {
 
 .cemetery-world {
   position: relative;
-  min-width: 100%;
-  min-height: 100%;
+  min-width: 2240px;
+  min-height: 1220px;
   width: max-content;
   transform-origin: 0 0;
   will-change: transform;
+  background: linear-gradient(180deg, #12151d 0%, #161a24 22%, #0e1016 55%, #0a0b0e 100%);
 }
 
 .landscape-backdrop {
@@ -1067,27 +1068,40 @@ input[type="range"] {
   overflow: hidden;
 }
 
+.landscape-stars {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 360px;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 22%, rgba(235, 240, 248, 0.55) 0, transparent 100%),
+    radial-gradient(1px 1px at 18% 45%, rgba(235, 240, 248, 0.35) 0, transparent 100%),
+    radial-gradient(1.5px 1.5px at 31% 16%, rgba(235, 240, 248, 0.45) 0, transparent 100%),
+    radial-gradient(1px 1px at 44% 34%, rgba(235, 240, 248, 0.3) 0, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 18%, rgba(235, 240, 248, 0.48) 0, transparent 100%),
+    radial-gradient(1px 1px at 72% 38%, rgba(235, 240, 248, 0.35) 0, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 24%, rgba(235, 240, 248, 0.5) 0, transparent 100%),
+    radial-gradient(1px 1px at 94% 48%, rgba(235, 240, 248, 0.32) 0, transparent 100%);
+}
+
 .landscape-moon {
   position: absolute;
-  top: 28px;
-  right: 9%;
-  width: 82px;
-  height: 82px;
+  top: 44px;
+  right: 12%;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 38%, #f4f7fb 0%, #c8d0db 58%, rgba(190, 198, 212, 0.16) 100%);
+  background: radial-gradient(circle at 38% 38%, #f6f9fc 0%, #ccd4e0 58%, rgba(190, 198, 212, 0.14) 100%);
   box-shadow:
-    0 0 42px rgba(220, 228, 240, 0.25),
-    0 0 110px rgba(180, 192, 212, 0.12);
-  opacity: 0.72;
+    0 0 56px rgba(220, 228, 240, 0.28),
+    0 0 150px rgba(180, 192, 212, 0.14);
+  opacity: 0.78;
 }
 
 .landscape-hills {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 66px;
+  inset: 0;
   width: 100%;
-  height: 360px;
+  height: 100%;
   display: block;
 }
 
@@ -1095,11 +1109,12 @@ input[type="range"] {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 65% 24% at 22% 48%, rgba(186, 196, 210, 0.05) 0%, transparent 72%),
-    radial-gradient(ellipse 70% 22% at 78% 72%, rgba(210, 218, 228, 0.04) 0%, transparent 74%),
-    radial-gradient(ellipse 80% 18% at 50% 96%, rgba(180, 190, 205, 0.06) 0%, transparent 75%);
+    radial-gradient(ellipse 65% 18% at 22% 32%, rgba(186, 196, 210, 0.055) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 18% at 78% 58%, rgba(210, 218, 228, 0.045) 0%, transparent 74%),
+    radial-gradient(ellipse 80% 16% at 48% 88%, rgba(180, 190, 205, 0.06) 0%, transparent 75%);
 }
 
+/* Valle amplio preparado para 40+ lápidas en disposición orgánica */
 .cemetery-grid {
   position: relative;
   z-index: 2;
@@ -1107,9 +1122,9 @@ input[type="range"] {
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 38px 32px;
-  padding: 72px 64px 96px;
-  width: 1180px;
+  gap: 54px 44px;
+  padding: 250px 120px 150px;
+  width: 2240px;
   max-width: none;
   margin: 0 auto;
 }
@@ -1248,15 +1263,15 @@ input[type="range"] {
   to { opacity: 1; transform: translateX(-50%) translateY(0) scale(var(--os, 1)) rotate(var(--orot, 0deg)); }
 }
 
-/* Placa editorial bajo cada lápida en el paisaje */
+/* Nombre y reacciones integrados directamente en el paisaje (sin caja ni borde envolvente) */
 .tomb-plate {
   position: relative;
   z-index: 5;
   width: 100%;
-  margin-top: -6px;
-  padding: 8px 10px;
-  background: rgba(16, 18, 22, 0.9);
-  border: 1px solid rgba(220, 226, 235, 0.2);
+  margin-top: -2px;
+  padding: 4px 2px 2px;
+  background: transparent;
+  border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1264,13 +1279,56 @@ input[type="range"] {
 }
 
 .tomb-card-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: #f1f4f8;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Emojis flotantes efímeros al pulsar llanto 😭 o risas 😂 */
+.emoji-burst-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: visible;
+}
+
+.floating-reaction-emoji {
+  position: absolute;
+  left: var(--fx, 50%);
+  bottom: var(--fy, 38%);
+  font-size: var(--fsize, 34px);
+  line-height: 1;
+  transform: translate(-50%, 0);
+  animation: emojiFloatFade var(--fdur, 1.15s) cubic-bezier(0.22, 0.72, 0.28, 1) forwards;
+  animation-delay: var(--fdelay, 0s);
+  opacity: 0;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes emojiFloatFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.55) rotate(var(--frot0, -6deg));
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--fdrift, 0px) * 0.25), -24px) scale(1.12) rotate(var(--frot1, 5deg));
+  }
+  70% {
+    opacity: 0.95;
+    transform: translate(calc(-50% + var(--fdrift, 0px) * 0.8), -92px) scale(1) rotate(var(--frot0, -4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fdrift, 0px)), -132px) scale(0.88) rotate(var(--frot1, 6deg));
+  }
 }
 
 .react-row {
