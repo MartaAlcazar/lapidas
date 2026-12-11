@@ -805,6 +805,69 @@
           ctx.closePath();
           ctx.fill();
         }
+      } else if (ornamentId === "angel") {
+        // Querubín / angelito clásico esculpido con aureola, alas emplumadas y nube
+        // Aureola ovalada flotante
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, -37, 13, 4.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Cabeza del angelito y rizos sutiles
+        ctx.beginPath();
+        ctx.arc(0, -18, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-10, -21, 4.2, 0, Math.PI * 2);
+        ctx.arc(10, -21, 4.2, 0, Math.PI * 2);
+        ctx.arc(-7, -27, 4, 0, Math.PI * 2);
+        ctx.arc(7, -27, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Túnica clásica acampanada
+        ctx.beginPath();
+        ctx.moveTo(-7, -6);
+        ctx.quadraticCurveTo(-15, 10, -18, 25);
+        ctx.quadraticCurveTo(0, 29, 18, 25);
+        ctx.quadraticCurveTo(15, 10, 7, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Alas simétricas desplegadas con plumas grabadas
+        for (var angDir = -1; angDir <= 1; angDir += 2) {
+          ctx.save();
+          ctx.scale(angDir, 1);
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(9, -4);
+          ctx.bezierCurveTo(22, -26, 48, -32, 58, -14);
+          ctx.bezierCurveTo(52, -1, 36, 5, 18, 8);
+          ctx.moveTo(15, 4);
+          ctx.bezierCurveTo(32, 3, 46, 5, 50, 15);
+          ctx.bezierCurveTo(38, 21, 24, 19, 13, 14);
+          ctx.stroke();
+          // Detalle interior de pluma
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(18, -5);
+          ctx.quadraticCurveTo(35, -17, 49, -12);
+          ctx.moveTo(17, 1);
+          ctx.quadraticCurveTo(33, -6, 43, -1);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Nubecita clásica bajo el angelito
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-28, 34);
+        ctx.quadraticCurveTo(-32, 26, -21, 26);
+        ctx.quadraticCurveTo(-15, 20, -6, 25);
+        ctx.quadraticCurveTo(0, 19, 8, 25);
+        ctx.quadraticCurveTo(17, 20, 22, 26);
+        ctx.quadraticCurveTo(32, 26, 28, 34);
+        ctx.quadraticCurveTo(0, 38, -28, 34);
+        ctx.stroke();
       } else if (ornamentId === "dove") {
         // Sculpted angel wings
         for (var ad = -1; ad <= 1; ad += 2) {

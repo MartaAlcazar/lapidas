@@ -209,6 +209,7 @@ window.LAPIDAS_PRESETS = {
 
   ornaments: [
     { id: "laurel", label: "Laurel", icon: "🌿" },
+    { id: "angel", label: "Angelito", icon: "👼" },
     { id: "skull", label: "Calavera", icon: "💀" },
     { id: "cross", label: "Cruz", icon: "✝" },
     { id: "rose", label: "Rosa", icon: "🌹" },
