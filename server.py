@@ -335,6 +335,7 @@ class LapidasHandler(BaseHTTPRequestHandler):
                         "epitaphSize": design.get("epitaphSize", "md"),
                         "caseMode": design.get("caseMode", "auto"),
                         "ornament": design.get("ornament", "laurel"),
+                        "decorations": list(design.get("decorations") or [])[:6],
                         "border": design.get("border", "double"),
                         "engraving": design.get("engraving", "chiseled"),
                         "moss": design.get("moss", 20),

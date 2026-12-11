@@ -861,6 +861,55 @@ input[type="range"] {
   gap: 6px;
 }
 
+.deco-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.deco-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 9px;
+  background: var(--paper-pure);
+  border: 1px solid rgba(18, 19, 21, 0.25);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.deco-card strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.deco-card span {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--ink-muted);
+}
+
+.deco-card:hover {
+  border-color: var(--ink);
+  background: var(--silver-tint);
+}
+
+.deco-card.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-pure);
+}
+
+.deco-card.active span {
+  color: var(--silver);
+}
+
 .sliders-box {
   padding: 14px 0 4px;
   border-top: 1px solid var(--rule);
@@ -2232,7 +2281,8 @@ body.projector-active .cemetery-landscape {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .hierarchy-grid {
+  .hierarchy-grid,
+  .deco-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 
@@ -2301,7 +2351,8 @@ body.projector-active .cemetery-landscape {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .hierarchy-grid {
+  .hierarchy-grid,
+  .deco-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
