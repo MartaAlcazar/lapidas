@@ -42,7 +42,6 @@
       engraving: "chiseled",
       border: "double",
       ornament: "laurel",
-      decorations: [],
       moss: 22,
       cracks: 18,
       photoFilter: "sepia",
@@ -468,27 +467,6 @@
       ornGrid.appendChild(b);
     });
 
-    // Stone decorations (multi-select toggles in Step 3)
-    var decoGrid = $("decoration-grid");
-    decoGrid.innerHTML = "";
-    PRESETS.decorations.forEach(function (dec) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "deco-card";
-      b.dataset.deco = dec.id;
-      b.innerHTML = "<strong>" + dec.label + "</strong><span>" + dec.desc + "</span>";
-      b.addEventListener("click", function () {
-        var list = state.design.decorations || [];
-        var idx = list.indexOf(dec.id);
-        if (idx === -1) list.push(dec.id);
-        else list.splice(idx, 1);
-        state.design.decorations = list;
-        syncEditorActiveButtons();
-        renderEditorPreview();
-      });
-      decoGrid.appendChild(b);
-    });
-
     // Hierarchy presets (Step 2)
     var hierGrid = $("hierarchy-grid");
     hierGrid.innerHTML = "";
@@ -631,13 +609,6 @@
     document.querySelectorAll("[data-ornament]").forEach(function (el) {
       el.classList.toggle("active", el.dataset.ornament === d.ornament);
     });
-    var activeDecos = Array.isArray(d.decorations) ? d.decorations : [];
-    document.querySelectorAll("[data-deco]").forEach(function (el) {
-      el.classList.toggle("active", activeDecos.indexOf(el.dataset.deco) !== -1);
-    });
-    if ($("btn-clear-decos")) {
-      $("btn-clear-decos").hidden = activeDecos.length === 0;
-    }
     document.querySelectorAll("[data-pfilter]").forEach(function (el) {
       el.classList.toggle("active", el.dataset.pfilter === d.photoFilter);
     });
@@ -805,12 +776,6 @@
       renderEditorPreview();
     });
 
-    $("btn-clear-decos").addEventListener("click", function () {
-      state.design.decorations = [];
-      syncEditorActiveButtons();
-      renderEditorPreview();
-    });
-
     // Surprise me button
     $("btn-surprise").addEventListener("click", function () {
       var allEpitaphs = [].concat(
@@ -831,8 +796,6 @@
       state.design.epitaphSize = randomOf(["sm", "md", "lg"]);
       state.design.caseMode = "auto";
       state.design.ornament = randomOf(PRESETS.ornaments.filter(function (o) { return o.id !== "none"; })).id;
-      var randDeco = randomOf(PRESETS.decorations).id;
-      state.design.decorations = Math.random() > 0.35 ? [randDeco] : [];
       state.design.border = randomOf(["double", "victorian", "simple"]);
       state.design.engraving = randomOf(["chiseled", "chiseled", "chalk"]);
       state.design.moss = Math.floor(Math.random() * 48);

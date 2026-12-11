@@ -222,14 +222,6 @@ window.LAPIDAS_PRESETS = {
     { id: "none", label: "Ninguno", icon: "—" }
   ],
 
-  decorations: [
-    { id: "angel_statue", label: "Angelito", desc: "Esculpido en lo alto" },
-    { id: "raven", label: "Cuervo", desc: "Posado a la derecha" },
-    { id: "owl", label: "Búho", desc: "Posado a la izquierda" },
-    { id: "stone_bouquet", label: "Ramo de piedra", desc: "Tallado en el pedestal" },
-    { id: "stone_candle", label: "Vela fija", desc: "Encendida en la base" }
-  ],
-
   photoFilters: [
     { id: "sepia", label: "Porcelana Sepia" },
     { id: "bw", label: "B&N Antiguo" },

@@ -149,7 +149,6 @@ export default async function handler(req) {
           epitaphSize: design.epitaphSize || "md",
           caseMode: design.caseMode || "auto",
           ornament: design.ornament || "laurel",
-          decorations: Array.isArray(design.decorations) ? design.decorations.slice(0, 6) : [],
           border: design.border || "double",
           engraving: design.engraving || "chiseled",
           moss: Number(design.moss ?? 20),
